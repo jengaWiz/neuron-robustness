@@ -14,8 +14,8 @@ unzip -q data/raw/neurofinder.00.00.zip -d data/raw
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python scripts/inspect_data.py data/raw/neurofinder.00.00 --output results/inspection-00.00.png
-python scripts/inspect_data.py data/raw/neurofinder.00.00 --projection mean \
+python -m scripts.inspect_data data/raw/neurofinder.00.00 --output results/inspection-00.00.png
+python -m scripts.inspect_data data/raw/neurofinder.00.00 --projection mean \
   --output results/inspection-mean-00.00.png
 ```
 

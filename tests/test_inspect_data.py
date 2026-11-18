@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np
 import tifffile
 
-from scripts.inspect_data import load_roi_masks, mean_projection
+from scripts.inspect_data import mean_projection
+from src.data.roi_masks import load_roi_masks
 
 
 class TestRoiMasks(unittest.TestCase):
