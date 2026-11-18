@@ -4,8 +4,9 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+import tifffile
 
-from scripts.inspect_data import load_roi_masks
+from scripts.inspect_data import load_roi_masks, mean_projection
 
 
 class TestRoiMasks(unittest.TestCase):
@@ -23,6 +24,14 @@ class TestRoiMasks(unittest.TestCase):
             path.write_text(json.dumps([{"coordinates": [[3, 1]]}]))
             with self.assertRaisesRegex(ValueError, "outside"):
                 load_roi_masks(path, (3, 6))
+
+    def test_mean_projection_averages_frames(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / "image00000.tiff"
+            second = Path(directory) / "image00001.tiff"
+            tifffile.imwrite(first, np.array([[0, 2]], dtype=np.uint16))
+            tifffile.imwrite(second, np.array([[2, 4]], dtype=np.uint16))
+            np.testing.assert_array_equal(mean_projection([first, second]), [[1, 3]])
 
 
 if __name__ == "__main__":
