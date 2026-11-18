@@ -43,6 +43,8 @@ The preparation script checks the source frame count and image dimensions, compu
 
 The normalization rule in [configs/default.yaml](configs/default.yaml) clips each mean image at its 1st and 99th percentiles. It is a fixed per-recording rule, with no learned parameters. The computed intensity bounds are saved in each metadata file. Future noise and contrast changes must be applied **after** normalization and must not trigger another normalization step.
 
+Stage 2 has been run and validated locally for all 19 labeled recordings: 12 train, 3 validation, and 4 test, containing 6,974 annotated ROIs in total. All 19 processed masks exactly match their saved ROI coordinates. `neurofinder.03.00` is 498×490 pixels; the others are 512×512, so later model code must handle differing image sizes. These results use the fixed 128-frame sample, not a mean over every source frame. Rare calcium transients may be missed by that sample, and the limitation should be reported with the experiment.
+
 ## Research controls
 
 - Split by recording, never by frame.
