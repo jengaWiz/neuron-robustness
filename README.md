@@ -45,6 +45,10 @@ The normalization rule in [configs/default.yaml](configs/default.yaml) clips eac
 
 Stage 2 has been run and validated locally for all 19 labeled recordings: 12 train, 3 validation, and 4 test, containing 6,974 annotated ROIs in total. All 19 processed masks exactly match their saved ROI coordinates. `neurofinder.03.00` is 498×490 pixels; the others are 512×512, so later model code must handle differing image sizes. These results use the fixed 128-frame sample, not a mean over every source frame. Rare calcium transients may be missed by that sample, and the limitation should be reported with the experiment.
 
+## Stage 3: threshold baseline
+
+Run `python -m scripts.tune_baseline` to choose parameters on validation recordings, then `python -m scripts.evaluate_clean --split test` to evaluate the fixed choice on held-out recordings. The detector uses local brightness, morphology, and connected components. [The Stage 3 report](reports/stage3_baseline.md) records the selected settings, matching rule, and measured clean-image results. Test mean neuron F1 is 0.1619 and mean pixel Dice is 0.2052.
+
 ## Research controls
 
 - Split by recording, never by frame.
