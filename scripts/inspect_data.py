@@ -7,26 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from src.data.preprocessing import mean_projection
 from src.data.roi_masks import load_roi_masks
-
-
-def mean_projection(image_paths: list[Path]) -> np.ndarray:
-    """Average TIFF frames without loading the entire recording into memory."""
-    import tifffile
-
-    total = None
-    for path in image_paths:
-        frame = tifffile.imread(path)
-        if frame.ndim != 2:
-            raise ValueError(f"Expected a 2D grayscale frame, got shape {frame.shape} in {path}")
-        if total is None:
-            total = np.zeros(frame.shape, dtype=np.float64)
-        elif frame.shape != total.shape:
-            raise ValueError(f"Frame dimensions differ in {path}: {frame.shape} vs {total.shape}")
-        total += frame
-    if total is None:
-        raise ValueError("Cannot project an empty frame list")
-    return total / len(image_paths)
 
 
 def inspect(recording: Path, frame_index: int, output: Path, projection: str = "frame") -> None:

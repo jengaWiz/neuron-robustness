@@ -29,6 +29,18 @@ Some ROIs remain dark even in the mean image. This is expected to be a challengi
 
 Data, generated images, and model checkpoints are excluded from Git.
 
+## Stage 2: prepare images and masks
+
+The committed [recording split manifest](data/splits/neurofinder_v1.json) assigns all 19 labeled recordings to training (12), validation (3), or test (4). Each recording appears once. Download and extract the remaining labeled recordings from the Neurofinder training list before preparing the full dataset. To verify the pipeline with the already downloaded recording, run:
+
+```bash
+python -m scripts.prepare_data --recording neurofinder.00.00
+```
+
+When every labeled recording is extracted under `data/raw/`, run `python -m scripts.prepare_data`. The script checks the metadata frame count and image dimensions, computes a temporal mean, and saves `image.npy` (float32, 0–1), `mask.npy` (binary union of ROIs), the original `regions.json`, and `metadata.json` under `data/processed/<split>/<recording>/`. The original ROI records remain available for later neuron-level matching.
+
+The normalization rule in [configs/default.yaml](configs/default.yaml) clips each mean image at its 1st and 99th percentiles. It is a fixed per-recording rule, with no learned parameters. The computed intensity bounds are saved in each metadata file. Future noise and contrast changes must be applied **after** normalization and must not trigger another normalization step.
+
 ## Research controls
 
 - Split by recording, never by frame.

@@ -1,0 +1,6 @@
+preprocessing:
+  projection: mean
+  normalization:
+    method: per_recording_percentile
+    lower_percentile: 1
+    upper_percentile: 99
