@@ -40,3 +40,15 @@ class TestEvaluation(unittest.TestCase):
             path.write_text(json.dumps([{"coordinates": [[0, 0], [0, 1], [1, 0], [1, 1]]}]))
             result = instance_scores(labels, path)
             self.assertEqual((result["true_positive"], result["false_positive"], result["false_negative"]), (1, 1, 0))
+
+    def test_one_prediction_cannot_match_two_rois(self):
+        labels = np.zeros((4, 4), dtype=np.int32)
+        labels[1:3, 1:3] = 1
+        coordinates = [[1, 1], [1, 2], [2, 1], [2, 2]]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "regions.json"
+            path.write_text(json.dumps([
+                {"coordinates": coordinates}, {"coordinates": coordinates}
+            ]))
+            result = instance_scores(labels, path)
+            self.assertEqual((result["true_positive"], result["false_negative"]), (1, 1))
