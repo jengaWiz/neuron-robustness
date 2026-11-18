@@ -78,10 +78,11 @@ def main() -> None:
     parser.add_argument("--raw-root", type=Path, default=Path("data/raw"))
     parser.add_argument("--sample-frames", type=int, default=128)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--recording-workers", type=int, default=3)
     parser.add_argument("--recording", help="Sample one recording from the split manifest")
     args = parser.parse_args()
-    if args.sample_frames < 1 or args.workers < 1:
-        parser.error("--sample-frames and --workers must be positive")
+    if args.sample_frames < 1 or args.workers < 1 or args.recording_workers < 1:
+        parser.error("--sample-frames and both worker counts must be positive")
 
     manifest = load_split_manifest(args.manifest)
     if args.recording:
@@ -89,8 +90,10 @@ def main() -> None:
         names = [args.recording]
     else:
         names = [name for split in SPLIT_NAMES for name in manifest[split]]
-    for name in names:
-        sample_recording(name, args.raw_root, args.sample_frames, args.workers)
+    with ThreadPoolExecutor(max_workers=args.recording_workers) as pool:
+        list(pool.map(
+            lambda name: sample_recording(name, args.raw_root, args.sample_frames, args.workers), names
+        ))
 
 
 if __name__ == "__main__":
