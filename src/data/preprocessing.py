@@ -61,10 +61,28 @@ def prepare_recording(recording: Path, output_root: Path, split: str, config: di
     expected = info.get("dimensions")
     if not isinstance(expected, list) or len(expected) != 3:
         raise ValueError(f"Missing [height, width, frames] dimensions in {info_path}")
-    if len(image_paths) != expected[2]:
-        raise ValueError(f"Found {len(image_paths)} frames but metadata expects {expected[2]}")
+    sample_count = settings.get("sample_frames")
+    if sample_count == "all":
+        sample_count = expected[2]
+    if not isinstance(sample_count, int) or sample_count < 1 or sample_count > expected[2]:
+        raise ValueError("sample_frames must be 'all' or between 1 and the source frame count")
+    selected_indices = np.linspace(0, expected[2] - 1, sample_count, dtype=int)
+    if len(set(selected_indices)) != sample_count:
+        raise ValueError("Sampling produced duplicate frame indices")
+    expected_names = [f"image{index:05d}.tiff" for index in selected_indices]
+    if len(image_paths) == expected[2]:
+        selected_paths = [recording / "images" / name for name in expected_names]
+    else:
+        sampling_path = recording / "sampling.json"
+        with sampling_path.open(encoding="utf-8") as source:
+            sampling = json.load(source)
+        if (sampling.get("source_frame_count") != expected[2]
+                or sampling.get("selected_frames") != expected_names
+                or [path.name for path in image_paths] != expected_names):
+            raise ValueError(f"Extracted frame sample does not match the fixed rule in {recording}")
+        selected_paths = image_paths
 
-    summary = mean_projection(image_paths)
+    summary = mean_projection(selected_paths)
     if list(summary.shape) != expected[:2]:
         raise ValueError(f"Image shape {summary.shape} disagrees with metadata {expected[:2]}")
     roi_masks = load_roi_masks(regions_path, summary.shape)
@@ -82,7 +100,9 @@ def prepare_recording(recording: Path, output_root: Path, split: str, config: di
         "recording": recording.name,
         "split": split,
         "source_info": info,
-        "frame_count": len(image_paths),
+        "source_frame_count": expected[2],
+        "sampled_frame_count": len(selected_paths),
+        "sampled_frame_names": expected_names,
         "image_shape": list(summary.shape),
         "roi_count": int(len(roi_masks)),
         "annotated_pixels": int(mask.sum()),

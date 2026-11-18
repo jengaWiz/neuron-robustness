@@ -35,6 +35,14 @@ def validate_recording(output: Path, expected_split: str) -> None:
         raise ValueError(f"ROI counts differ in {output}")
     if metadata["image_shape"] != list(image.shape):
         raise ValueError(f"Image shape metadata differs in {output}")
+    source_count = metadata["source_info"]["dimensions"][2]
+    selected = metadata["sampled_frame_names"]
+    expected_names = [f"image{index:05d}.tiff" for index in
+                      np.linspace(0, source_count - 1, len(selected), dtype=int)]
+    if (metadata["source_frame_count"] != source_count
+            or metadata["sampled_frame_count"] != len(selected)
+            or selected != expected_names):
+        raise ValueError(f"Frame sampling metadata differs in {output}")
     digest = hashlib.sha256(regions_path.read_bytes()).hexdigest()
     if metadata["regions_sha256"] != digest:
         raise ValueError(f"ROI checksum differs in {output}")

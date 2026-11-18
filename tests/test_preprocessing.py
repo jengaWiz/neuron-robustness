@@ -12,6 +12,7 @@ from src.data.preprocessing import normalize_summary, prepare_recording
 CONFIG = {
     "preprocessing": {
         "projection": "mean",
+        "sample_frames": 2,
         "normalization": {
             "method": "per_recording_percentile",
             "lower_percentile": 0,
@@ -42,5 +43,7 @@ class TestPreprocessing(unittest.TestCase):
             self.assertEqual(output, root / "processed/train/neurofinder.00.00")
             np.testing.assert_allclose(np.load(output / "image.npy"), [[0, 1 / 3], [2 / 3, 1]])
             np.testing.assert_array_equal(np.load(output / "mask.npy"), [[False, False], [True, False]])
-            self.assertEqual(json.loads((output / "metadata.json").read_text())["split"], "train")
+            metadata = json.loads((output / "metadata.json").read_text())
+            self.assertEqual(metadata["split"], "train")
+            self.assertEqual(metadata["sampled_frame_count"], 2)
             self.assertEqual((output / "regions.json").read_bytes(), (recording / "regions/regions.json").read_bytes())
