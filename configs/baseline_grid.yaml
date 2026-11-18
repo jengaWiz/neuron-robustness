@@ -1,0 +1,13 @@
+baseline:
+  threshold_percentile: [90, 93, 95, 97, 98]
+  background_sigma: [8, 12, 16]
+  min_area: [20, 40, 60]
+  signal_sigma: 1
+  opening_iterations: 1
+  closing_iterations: 1
+  max_area: 500
+evaluation:
+  match_iou_threshold: 0.5
+selection:
+  primary_metric: mean_instance_f1
+  tie_breaker: mean_pixel_dice
