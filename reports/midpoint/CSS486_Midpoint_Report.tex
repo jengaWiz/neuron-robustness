@@ -1,0 +1,84 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false,printccs=false,printfolios=true}
+\setcopyright{none}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\title{Robustness of Neuron Segmentation Methods Under Image Degradation: A Progress Report}
+\author{Ayaan Ali}
+\affiliation{\institution{University of Washington Bothell}
+  \department{CSS 486 Machine Intelligence}
+  \city{Bothell}\state{Washington}\country{USA}}
+
+\begin{document}
+\begin{abstract}
+Calcium imaging records activity across many neurons, but extracting individual cells from noisy fluorescence images remains difficult. This project asks how neuron segmentation methods respond to additive noise and reduced contrast. We assembled 19 labeled Neurofinder recordings into disjoint recording-level training, validation, and test sets. Each recording is represented by the mean of 128 sampled frames and a mask reconstructed from its region-of-interest annotations. A threshold-and-morphology baseline, a random-forest pixel classifier, and a small U-Net have been implemented and evaluated on four clean held-out recordings. Their mean neuron-level F1 scores are 0.162, 0.088, and 0.131, respectively; mean pixel Dice scores are 0.205, 0.177, and 0.172. The conventional baseline currently leads, although recall is low for every method. These are preliminary clean-image findings. Controlled Gaussian-noise and contrast-reduction tests with fixed models are the next step toward answering the robustness question.
+\end{abstract}
+\maketitle
+
+\section{Introduction and Related Work}
+Calcium-sensitive fluorescent indicators make neural activity visible in microscopy movies. Before activity traces can be analyzed by cell, the recording must be separated into neuronal regions. Low signal, uneven background, and visually faint annotated cells complicate that step. The question here is whether learned segmentation methods retain reliable individual-neuron detection as image quality declines.
+
+Suite2p and CaImAn are established movie-analysis pipelines that detect cells and extract activity traces~\cite{pachitariu2017suite2p,giovannucci2019caiman}. U-Net introduced an encoder--decoder architecture for biomedical segmentation~\cite{ronneberger2015unet}; calcium-specific work has already applied convolutional models to Neurofinder mean images~\cite{klibisz2017fast} and to spatiotemporal recordings~\cite{soltanian2019fast}. This project therefore does not propose a new detector. It compares a traditional image-processing pipeline, supervised pixel classification, and a compact U-Net under the \emph{same} split, region matching, and planned degradation schedule. Fixed-model corruption testing follows the general evaluation principle of measuring performance across controlled input changes~\cite{hendrycks2019benchmarking}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{figures/clean_comparison.pdf}
+\Description{Five panels show the same calcium imaging crop: grayscale mean image, annotated neuronal outlines, and outlines predicted by the threshold baseline, random forest, and U-Net. Predictions are sparser than annotations.}
+\caption{Central $256\times256$ crop of held-out Neurofinder recording 02.01, using the same normalized summary image in all panels. Magenta outlines show the annotated mask or saved predicted regions. This real test example illustrates sparse detections and imperfect alignment; the quantitative comparison is in Table~\ref{tab:clean}.}
+\label{fig:comparison}
+\end{figure*}
+
+\section{Dataset and Methodology}
+\textbf{Data and split.} The 19 labeled Neurofinder recordings are partitioned by recording: 12 train, 3 validation, and 4 test. From each movie, 128 evenly spaced TIFF frames are averaged. Intensities are clipped at the recording's 1st and 99th percentiles and scaled to $[0,1]$. Annotation coordinates are interpreted as $[\text{row},\text{column}]$; the union of all annotated regions forms the binary pixel mask, while each original region remains available for instance matching. The split manifest fixes recording membership, and no learned parameter or decision threshold is fit on the held-out test set. The summary image discards temporal dynamics and uses only sampled frames.
+
+\begin{figure}[t]
+\centering
+\small
+\fbox{\begin{minipage}{.93\columnwidth}\centering
+Neurofinder movies + ROI coordinates $\longrightarrow$ 128-frame means + masks\\[2pt]
+$\downarrow$ recording-level 12/3/4 split\\[2pt]
+Threshold baseline $\mid$ random forest $\mid$ U-Net\\[2pt]
+$\downarrow$ predicted regions $\longrightarrow$ ROI matching + metrics\\[2pt]
+$\downarrow$ planned fixed-model noise/contrast tests
+\end{minipage}}
+\Description{Workflow from Neurofinder movies and ROI coordinates through 128-frame means and masks, recording-level split, three detection methods, ROI matching and metrics, to planned noise and contrast experiments.}
+\caption{Implemented analysis path and the next experimental stage. ROI denotes an annotated region of interest.}
+\label{fig:workflow}
+\end{figure}
+
+\textbf{Three methods.} The baseline subtracts an $\sigma=8$ Gaussian background from an $\sigma=1$ smoothed image, thresholds the residual at its 95th percentile, applies one binary opening and closing, and retains connected components of 60--500 pixels. The random forest uses seven intensity, Gaussian, local standard deviation, difference-of-Gaussians, and gradient features. It has 100 trees (maximum depth 14; minimum leaf size 5) and was fit to 120,000 class-balanced pixels from training recordings. Its probability cutoff is 0.7, followed by the same morphology and components of 40--500 pixels. The two-downsampling-level U-Net has 16 base channels and was trained on $128\times128$ patches (four per recording per epoch; half centered on labeled pixels), with Adam at $10^{-3}$ and weighted binary-cross-entropy plus soft-Dice loss (positive weight 3). Early stopping selected epoch 14 of 20 run epochs; its cutoff is 0.7 and component range is 60--500 pixels. Baseline, forest, and U-Net postprocessing settings were selected among 45, 30, and 30 validation configurations, respectively, then frozen for testing. Figure~\ref{fig:workflow} summarizes the pipeline.
+
+\section{Preliminary Experiments and Results}
+On each clean test recording, predicted components are paired one-to-one with annotated ROIs by maximum-overlap assignment; a pair counts as a detection only when its pixel intersection-over-union is strictly greater than 0.5. Neuron precision and recall give $F_1=2PR/(P+R)$. Pixel Dice compares the unions of predicted and annotated pixels, $2|A\cap B|/(|A|+|B|)$. Table~\ref{tab:clean} reports the arithmetic mean of each metric across the four test recordings, giving every recording equal weight.
+
+\begin{table}[t]
+\caption{Clean held-out test results (four recording-level means).}
+\label{tab:clean}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Method & Neuron $F_1$ & Pixel Dice & Matched ROIs \\
+\midrule
+Threshold baseline & \textbf{0.162} & \textbf{0.205} & 107/1296 \\
+Random forest & 0.088 & 0.177 & 61/1296 \\
+U-Net & 0.131 & 0.172 & 86/1296 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The baseline leads on both reported means. Only 61--107 of 1,296 annotated test ROIs are matched, so low recall is an observed limitation, not evidence that all other annotations are erroneous. Baseline F1 ranges from 0.060 to 0.322 across recordings; this variation cautions against a universal ranking from four tests. Figure~\ref{fig:comparison} shows a central crop of one held-out recording. Predictions are sparse relative to the ground-truth outlines, and some predicted regions do not align with an annotated cell. Faint cells, merging, limited training data, and frame sampling are plausible explanations to investigate rather than established causes. Pixel-mask overlap and individual-cell detection can also disagree because connected regions may merge cells.
+
+Pooled neuron recall is 0.083 for the baseline, 0.047 for the forest, and 0.066 for U-Net; Table~\ref{tab:clean} instead averages per-recording F1. On recording 02.01 the respective F1 scores are 0.322, 0.170, and 0.238; on 00.10 they are only 0.060, 0.054, and 0.067. Performance varies substantially by recording. The displayed crop did not guide model selection.
+
+\section{Discussion and Final Paper Plan}
+Training and clean test evaluation are complete. The robustness question remains open. Next, increasing Gaussian noise and decreasing contrast will be applied separately to saved normalized test summaries. Degradation will follow the current percentile normalization so it does not undo the intended contrast change. Each severity will use the same four recordings, annotations, fixed models, decision rules, and ROI-matching criterion, with recorded noise seeds. The baseline's 95th-percentile rule and component settings will remain fixed.
+
+The analysis will plot noise severity and contrast level against neuron F1 and pixel Dice, inspect paired changes for each recording, and show missed or spurious-cell examples. A drop in scores would establish sensitivity under this \emph{synthetic} protocol, not under every real microscope condition: fluorescence noise, motion, neuropil contamination, and sensor differences need not match additive Gaussian noise. If time permits, observed failure cases will motivate targeted improvements, with any new settings selected on validation data. The final paper and presentation will report the degradation curves, uncertainty from the small test set, reproducible settings, limitations, and any verified improvement.
+
+\section{Conclusion}
+This midpoint delivers a reproducible clean-image comparison on Neurofinder. The simple threshold pipeline currently has the highest mean neuron F1 and pixel Dice, while all three systems miss most annotated cells under strict one-to-one matching. Controlled degradation experiments are required before making any claim about relative robustness. The intended contribution is a transparent comparison of how different modeling approaches fail as image quality changes.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}
