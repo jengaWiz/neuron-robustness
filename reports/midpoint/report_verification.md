@@ -18,7 +18,9 @@ All means average the four held-out recordings equally. Matching uses one-to-one
 | Random forest | 0.0882409677 | 0.1770551721 | 61 | 0.0470679012 |
 | U-Net | 0.1306994327 | 0.1718487721 | 86 | 0.0663580247 |
 
-The report figure uses the same central 256×256 crop from held-out `neurofinder.02.01` for all five panels. `figures/make_comparison.py` reads the saved normalized image, annotation mask, and model label arrays; it does not fabricate an example or rerun training.
+Figure 1 uses the same 192×192 crop (rows and columns 112–303) from held-out `neurofinder.02.01` for all five panels. `figures/make_comparison.py` reads the saved normalized image, annotation mask, and model label arrays; it does not fabricate an example or rerun training. Magenta contours are drawn as vector lines over the real image crop. Figure 2 is a five-box TikZ workflow; its final robustness stage is explicitly marked as planned.
+
+The matching and component path was checked separately: `instance_scores` uses a Hungarian one-to-one assignment over pairs with IoU **> 0.5**, never `>= 0.5`. The new boundary test confirms that exact 0.5 is rejected and 0.5 with a lower cutoff is accepted. The baseline converts its residual image to a binary mask, while the forest and U-Net threshold probability maps; all three then call `components_from_binary`, which applies the same four-connected opening, closing, and component labeling. Validation-selected cutoffs and area bounds differ. All 12 saved test label arrays have contiguous nonzero IDs and four-connected components; recomputing matches reproduced the saved TP/FP/FN totals (baseline 107/125/1189, forest 61/192/1235, U-Net 86/91/1210).
 
 ## Commands executed
 
@@ -33,14 +35,14 @@ OMP_NUM_THREADS=2 MPLBACKEND=Agg .venv/bin/python -m scripts.evaluate_learned un
 .venv/bin/python reports/midpoint/figures/make_comparison.py
 ```
 
-All 17 tests passed; the validator confirmed all 12 train, 3 validation, and 4 test masks against ROI coordinates and split metadata. Fresh evaluation summaries exactly matched the saved mean F1, mean Dice, true-positive, false-positive, and false-negative fields for every method.
+All 18 tests passed, including the strict-IoU boundary test; the validator confirmed all 12 train, 3 validation, and 4 test masks against ROI coordinates and split metadata. Fresh evaluation summaries exactly matched the saved mean F1, mean Dice, true-positive, false-positive, and false-negative fields for every method.
 
 From `reports/midpoint/`:
 
 ```sh
 tectonic CSS486_Midpoint_Report.tex --keep-intermediates --keep-logs
 pdfinfo CSS486_Midpoint_Report.pdf
-pdftoppm -png -r 135 CSS486_Midpoint_Report.pdf /private/tmp/css486-submission-page
+pdftoppm -png -r 135 CSS486_Midpoint_Report.pdf /private/tmp/css486-final-revision-page
 ```
 
 The final PDF was rendered and each page visually inspected for readable labels, clipping, and overlap. All six in-text citations resolved in the ACM numeric bibliography.
