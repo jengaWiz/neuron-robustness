@@ -1,0 +1,7 @@
+training:
+  seed: 486
+  pixels_per_class_per_recording: 5000
+  trees: 100
+  max_depth: 14
+  min_samples_leaf: 5
+  jobs: 4
