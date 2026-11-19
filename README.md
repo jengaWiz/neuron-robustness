@@ -49,6 +49,10 @@ Stage 2 has been run and validated locally for all 19 labeled recordings: 12 tra
 
 Run `python -m scripts.tune_baseline` to choose parameters on validation recordings, then `python -m scripts.evaluate_clean --split test` to evaluate the fixed choice on held-out recordings. The detector uses local brightness, morphology, and connected components. [The Stage 3 report](reports/stage3_baseline.md) records the selected settings, matching rule, and measured clean-image results. Test mean neuron F1 is 0.1619 and mean pixel Dice is 0.2052.
 
+## Stage 4: learned models
+
+Train and evaluate the two learned methods with `python -m scripts.train_random_forest`, `python -m scripts.tune_probability_maps random_forest`, `python -m scripts.train_unet`, `python -m scripts.tune_probability_maps unet`, and `python -m scripts.evaluate_learned <model> --split test`. The [Stage 4 report](reports/stage4_models.md) records training settings, validation selection, and clean test results. The Random Forest reached mean neuron F1 0.0882 and U-Net reached 0.1307 on the four held-out recordings.
+
 ## Research controls
 
 - Split by recording, never by frame.
