@@ -52,3 +52,12 @@ class TestEvaluation(unittest.TestCase):
             ]))
             result = instance_scores(labels, path)
             self.assertEqual((result["true_positive"], result["false_negative"]), (1, 1))
+
+    def test_iou_must_be_strictly_greater_than_threshold(self):
+        labels = np.zeros((2, 2), dtype=np.int32)
+        labels[0, 0] = 1
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "regions.json"
+            path.write_text(json.dumps([{"coordinates": [[0, 0], [0, 1]]}]))
+            self.assertEqual(instance_scores(labels, path, 0.5)["true_positive"], 0)
+            self.assertEqual(instance_scores(labels, path, 0.49)["true_positive"], 1)
