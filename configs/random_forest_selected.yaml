@@ -1,0 +1,22 @@
+model: random_forest
+checkpoint: checkpoints/random_forest.joblib
+checkpoint_sha256: bf3215fb17ddadf2a59f1333ef62be673c44d81f0f1ee4d1b4330abd0c046a0a
+postprocessing:
+  threshold: 0.7
+  min_area: 40
+  max_area: 500
+  opening_iterations: 1
+  closing_iterations: 1
+evaluation:
+  match_iou_threshold: 0.5
+selection:
+  split: validation
+  recordings:
+  - neurofinder.00.08
+  - neurofinder.00.09
+  - neurofinder.04.01
+  metric: mean_instance_f1
+  tie_breaker: mean_pixel_dice
+  mean_instance_f1: 0.0859791143160716
+  mean_pixel_dice: 0.19658689589565484
+  candidates_evaluated: 30
