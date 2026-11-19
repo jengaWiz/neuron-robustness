@@ -3,6 +3,7 @@
 \setcopyright{none}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{tikz}
 
 \title{Robustness of Neuron Segmentation Methods Under Image Degradation: A Progress Report}
 \author{Ayaan Ali}
@@ -25,7 +26,7 @@ Suite2p and CaImAn are established movie-analysis pipelines that detect cells an
 \centering
 \includegraphics[width=.98\textwidth]{figures/clean_comparison.pdf}
 \Description{Five panels show the same calcium imaging crop: grayscale mean image, annotated neuronal outlines, and outlines predicted by the threshold baseline, random forest, and U-Net. Predictions are sparser than annotations.}
-\caption{Central $256\times256$ crop of held-out Neurofinder recording 02.01, using the same normalized summary image in all panels. Magenta outlines show the annotated mask or saved predicted regions. This real test example illustrates sparse detections and imperfect alignment; the quantitative comparison is in Table~\ref{tab:clean}.}
+\caption{$192\times192$ crop of held-out Neurofinder recording 02.01, using the same normalized summary image in all panels. Magenta outlines show the annotated mask or saved predicted regions. This real test example illustrates sparse detections and differing prediction errors; the quantitative comparison is in Table~\ref{tab:clean}.}
 \label{fig:comparison}
 \end{figure*}
 
@@ -34,20 +35,26 @@ Suite2p and CaImAn are established movie-analysis pipelines that detect cells an
 
 \begin{figure}[t]
 \centering
-\small
-\fbox{\begin{minipage}{.93\columnwidth}\centering
-Neurofinder movies + ROI coordinates $\longrightarrow$ 128-frame means + masks\\[2pt]
-$\downarrow$ recording-level 12/3/4 split\\[2pt]
-Threshold baseline $\mid$ random forest $\mid$ U-Net\\[2pt]
-$\downarrow$ predicted regions $\longrightarrow$ ROI matching + metrics\\[2pt]
-$\downarrow$ planned fixed-model noise/contrast tests
-\end{minipage}}
-\Description{Workflow from Neurofinder movies and ROI coordinates through 128-frame means and masks, recording-level split, three detection methods, ROI matching and metrics, to planned noise and contrast experiments.}
-\caption{Implemented analysis path and the next experimental stage. ROI denotes an annotated region of interest.}
+\begin{tikzpicture}[x=1in, y=1in,
+  stage/.style={draw, rounded corners=1pt, fill=black!4,
+    minimum width=1.65in, minimum height=.27in, inner sep=1pt,
+    align=center, font=\footnotesize}]
+\node[stage] (data) at (0,0) {Dataset};
+\node[stage] (prep) at (0,-.36) {Preprocessing};
+\node[stage] (methods) at (0,-.72) {Three Methods};
+\node[stage] (eval) at (0,-1.08) {Evaluation};
+\node[stage] (robust) at (0,-1.44) {Robustness Tests};
+\draw[-stealth] (data.south) -- (prep.north);
+\draw[-stealth] (prep.south) -- (methods.north);
+\draw[-stealth] (methods.south) -- (eval.north);
+\draw[-stealth] (eval.south) -- (robust.north);
+\end{tikzpicture}
+\Description{Five boxes connected top to bottom by arrows: Dataset, Preprocessing, Three Methods, Evaluation, and Robustness Tests. The final stage is planned.}
+\caption{Five-stage workflow. The degradation tests are planned; preceding stages are implemented.}
 \label{fig:workflow}
 \end{figure}
 
-\textbf{Three methods.} The baseline subtracts an $\sigma=8$ Gaussian background from an $\sigma=1$ smoothed image, thresholds the residual at its 95th percentile, applies one binary opening and closing, and retains connected components of 60--500 pixels. The random forest uses seven intensity, Gaussian, local standard deviation, difference-of-Gaussians, and gradient features. It has 100 trees (maximum depth 14; minimum leaf size 5) and was fit to 120,000 class-balanced pixels from training recordings. Its probability cutoff is 0.7, followed by the same morphology and components of 40--500 pixels. The two-downsampling-level U-Net has 16 base channels and was trained on $128\times128$ patches (four per recording per epoch; half centered on labeled pixels), with Adam at $10^{-3}$ and weighted binary-cross-entropy plus soft-Dice loss (positive weight 3). Early stopping selected epoch 14 of 20 run epochs; its cutoff is 0.7 and component range is 60--500 pixels. Baseline, forest, and U-Net postprocessing settings were selected among 45, 30, and 30 validation configurations, respectively, then frozen for testing. Figure~\ref{fig:workflow} summarizes the pipeline.
+\textbf{Three methods.} The baseline subtracts an $\sigma=8$ Gaussian background from an $\sigma=1$ smoothed image, thresholds the residual at its 95th percentile, applies one binary opening and closing, and retains connected components of 60--500 pixels. The random forest uses seven intensity, Gaussian, local standard deviation, difference-of-Gaussians, and gradient features. It has 100 trees (maximum depth 14; minimum leaf size 5) and was fit to 120,000 class-balanced pixels from training recordings. Its probability cutoff is 0.7, followed by the same morphology and components of 40--500 pixels. The two-downsampling-level U-Net has 16 base channels and was trained on $128\times128$ patches (four per recording per epoch; half centered on labeled pixels), with Adam at $10^{-3}$ and weighted binary-cross-entropy plus soft-Dice loss (positive weight 3). Early stopping selected epoch 14 of 20 run epochs; its cutoff is 0.7 and component range is 60--500 pixels. All three use the same four-connected morphology and component-labeling routine; settings were chosen among 45, 30, and 30 validation configurations, respectively, then frozen for testing. Figure~\ref{fig:workflow} summarizes the pipeline.
 
 \section{Preliminary Experiments and Results}
 On each clean test recording, predicted components are paired one-to-one with annotated ROIs by maximum-overlap assignment; a pair counts as a detection only when its pixel intersection-over-union is strictly greater than 0.5. Neuron precision and recall give $F_1=2PR/(P+R)$. Pixel Dice compares the unions of predicted and annotated pixels, $2|A\cap B|/(|A|+|B|)$. Table~\ref{tab:clean} reports the arithmetic mean of each metric across the four test recordings, giving every recording equal weight.
@@ -74,7 +81,7 @@ Pooled neuron recall is 0.083 for the baseline, 0.047 for the forest, and 0.066 
 \section{Discussion and Final Paper Plan}
 Training and clean test evaluation are complete. The robustness question remains open. Next, increasing Gaussian noise and decreasing contrast will be applied separately to saved normalized test summaries. Degradation will follow the current percentile normalization so it does not undo the intended contrast change. Each severity will use the same four recordings, annotations, fixed models, decision rules, and ROI-matching criterion, with recorded noise seeds. The baseline's 95th-percentile rule and component settings will remain fixed.
 
-The analysis will plot noise severity and contrast level against neuron F1 and pixel Dice, inspect paired changes for each recording, and show missed or spurious-cell examples. A drop in scores would establish sensitivity under this \emph{synthetic} protocol, not under every real microscope condition: fluorescence noise, motion, neuropil contamination, and sensor differences need not match additive Gaussian noise. If time permits, observed failure cases will motivate targeted improvements, with any new settings selected on validation data. The final paper and presentation will report the degradation curves, uncertainty from the small test set, reproducible settings, limitations, and any verified improvement.
+The analysis will plot degradation severity against neuron F1 and pixel Dice, report per-recording changes, and show missed or spurious cells. We will inspect missed ROIs and predictions that may merge cells to test whether errors relate to low contrast, preprocessing choices, or failed region separation. Synthetic Gaussian noise does not reproduce motion, neuropil contamination, or sensor variation. If time permits, improvements will be selected on validation data. The final paper and presentation will document the protocol, curves, small-test-set uncertainty, limitations, and any verified improvement.
 
 \section{Conclusion}
 This midpoint delivers a reproducible clean-image comparison on Neurofinder. The simple threshold pipeline currently has the highest mean neuron F1 and pixel Dice, while all three systems miss most annotated cells under strict one-to-one matching. Controlled degradation experiments are required before making any claim about relative robustness. The intended contribution is a transparent comparison of how different modeling approaches fail as image quality changes.

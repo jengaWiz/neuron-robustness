@@ -7,7 +7,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.ndimage import binary_erosion
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -21,21 +20,19 @@ LABELS = [
     for method in ("baseline", "random_forest", "unet")
 ]
 
-# Fixed central crop; the identical pixels are displayed in all five panels.
-ROWS, COLS = slice(128, 384), slice(128, 384)
+# Fixed crop with both annotated cells and distinct prediction errors.
+# The identical held-out pixels are displayed in all five panels.
+ROWS, COLS = slice(112, 304), slice(112, 304)
 views = [None, MASK, *(labels > 0 for labels in LABELS)]
 titles = ["Mean image", "Ground truth", "Threshold", "Random forest", "U-Net"]
 
-fig, axes = plt.subplots(1, 5, figsize=(7.1, 1.75), sharex=True, sharey=True)
+fig, axes = plt.subplots(1, 5, figsize=(7.1, 1.85), sharex=True, sharey=True)
 for ax, title, view in zip(axes, titles, views):
     ax.imshow(IMAGE[ROWS, COLS], cmap="gray", vmin=0, vmax=0.55, interpolation="nearest")
     if view is not None:
         crop = view[ROWS, COLS]
-        border = crop & ~binary_erosion(crop)
-        overlay = np.zeros((*border.shape, 4), dtype=np.float32)
-        overlay[border] = (0.85, 0.0, 0.35, 1.0)
-        ax.imshow(overlay, interpolation="nearest")
-    ax.set_title(title, fontsize=8)
+        ax.contour(crop.astype(float), levels=[0.5], colors=["#d00056"], linewidths=0.75)
+    ax.set_title(title, fontsize=9)
     ax.set_xticks([])
     ax.set_yticks([])
     for spine in ax.spines.values():
