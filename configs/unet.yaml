@@ -1,0 +1,11 @@
+training:
+  seed: 486
+  base_channels: 16
+  patch_size: 128
+  patches_per_recording: 4
+  batch_size: 8
+  epoch_limit: 50
+  early_stopping_patience: 6
+  learning_rate: 0.001
+  positive_weight: 3.0
+  cpu_threads: 4
