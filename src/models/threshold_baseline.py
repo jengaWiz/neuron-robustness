@@ -7,6 +7,8 @@ from dataclasses import asdict, dataclass
 import numpy as np
 from scipy import ndimage as ndi
 
+from src.models.postprocessing import components_from_binary
+
 
 @dataclass(frozen=True)
 class BaselineConfig:
@@ -44,15 +46,10 @@ def predict_components(image: np.ndarray, config: BaselineConfig) -> np.ndarray:
     threshold = max(float(np.percentile(signal, config.threshold_percentile)),
                     1e-6 * float(np.max(np.abs(signal))))
     binary = signal > threshold
-    structure = ndi.generate_binary_structure(2, 1)
-    if config.opening_iterations:
-        binary = ndi.binary_opening(binary, structure=structure, iterations=config.opening_iterations)
-    if config.closing_iterations:
-        binary = ndi.binary_closing(binary, structure=structure, iterations=config.closing_iterations)
-
-    labels, _ = ndi.label(binary, structure=structure)
-    areas = np.bincount(labels.ravel())
-    keep = (areas >= config.min_area) & (areas <= config.max_area)
-    keep[0] = False
-    labels, _ = ndi.label(keep[labels], structure=structure)
-    return labels.astype(np.int32, copy=False)
+    return components_from_binary(
+        binary,
+        opening_iterations=config.opening_iterations,
+        closing_iterations=config.closing_iterations,
+        min_area=config.min_area,
+        max_area=config.max_area,
+    )
