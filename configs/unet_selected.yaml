@@ -1,0 +1,22 @@
+model: unet
+checkpoint: checkpoints/unet_best.pt
+checkpoint_sha256: d522bbc66ebd581b8f33a6c3dd307467fdbf12812997394d3dfd84c0b1a7612e
+postprocessing:
+  threshold: 0.7
+  min_area: 60
+  max_area: 500
+  opening_iterations: 1
+  closing_iterations: 1
+evaluation:
+  match_iou_threshold: 0.5
+selection:
+  split: validation
+  recordings:
+  - neurofinder.00.08
+  - neurofinder.00.09
+  - neurofinder.04.01
+  metric: mean_instance_f1
+  tie_breaker: mean_pixel_dice
+  mean_instance_f1: 0.07905148738301206
+  mean_pixel_dice: 0.12406499550039869
+  candidates_evaluated: 30
