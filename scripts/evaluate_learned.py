@@ -69,7 +69,8 @@ def main() -> None:
         np.save(output / f"{name}-probability.npy", probability)
         np.save(output / f"{name}-labels.npy", labels)
         (output / f"{name}-matches.json").write_text(json.dumps(instance["matches"], indent=2) + "\n")
-        save_comparison(image, truth, labels, output / f"{name}-comparison.png")
+        title = "Random Forest predictions" if args.model == "random_forest" else "U-Net predictions"
+        save_comparison(image, truth, labels, output / f"{name}-comparison.png", title)
         print(f"{name}: F1={instance['instance_f1']:.4f}, Dice={pixel['pixel_dice']:.4f}", flush=True)
 
     with (output / "per_recording.csv").open("w", newline="", encoding="utf-8") as destination:

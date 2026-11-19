@@ -20,11 +20,14 @@ from src.evaluation.metrics import pixel_scores
 from src.models.threshold_baseline import BaselineConfig, predict_components
 
 
-def save_comparison(image: np.ndarray, truth: np.ndarray, labels: np.ndarray, output: Path) -> None:
+def save_comparison(
+    image: np.ndarray, truth: np.ndarray, labels: np.ndarray, output: Path,
+    prediction_title: str = "Threshold predictions",
+) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12, 6), sharex=True, sharey=True)
     for ax, mask, color, title in (
         (axes[0], truth, "lime", "Annotated neurons"),
-        (axes[1], labels > 0, "tab:orange", "Threshold predictions"),
+        (axes[1], labels > 0, "tab:orange", prediction_title),
     ):
         ax.imshow(image, cmap="gray", vmin=0, vmax=1, interpolation="nearest")
         if mask.any() and not mask.all():
