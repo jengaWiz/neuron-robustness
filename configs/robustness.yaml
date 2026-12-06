@@ -1,0 +1,4 @@
+seed: 486
+noise_repeats: 3
+gaussian_noise_sigma: [0.0, 0.03, 0.06, 0.10, 0.15]
+contrast_factor: [1.0, 0.8, 0.6, 0.4, 0.2]
