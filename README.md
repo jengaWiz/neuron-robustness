@@ -59,3 +59,9 @@ Train and evaluate the two learned methods with `python -m scripts.train_random_
 - Fit preprocessing and model settings using training and validation recordings only.
 - Keep models and thresholds fixed across degraded test conditions.
 - Score all models on identical degraded inputs and unchanged labels.
+
+## Stage 5: robustness evaluation
+
+Run `python -m scripts.evaluate_robustness` after the clean evaluations above. The script applies the fixed [noise and contrast protocol](configs/robustness.yaml) to normalized test summaries, checks that the zero-degradation results reproduce the clean test scores, and writes metrics, curves, and example images under `results/robustness/`. No model is retrained or retuned. [The Stage 5 report](reports/stage5_robustness.md) contains the verified results and their limitations; [the curves](reports/figures/stage5_robustness_curves.png) and metric CSVs are committed so the findings are visible without redistributing raw recordings or model checkpoints.
+
+Stages 1–5 now have working code and recorded results. Stage 6 is the final failure-case and paired-recording analysis; Stage 7 is the final ACM paper, presentation, and submission.
