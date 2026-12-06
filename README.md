@@ -2,6 +2,8 @@
 
 CSS 486 term project: compare thresholding, Random Forest, and U-Net as noise rises and contrast falls in Neurofinder recordings.
 
+This repository contains code, experiment settings, report figures, and aggregate metrics. The Neurofinder recordings, processed images, model checkpoints, and full local result artifacts are excluded. Download the public benchmark data and run the documented stages to reproduce them.
+
 ## Stage 1: inspect a labeled recording
 
 Neurofinder's [training recordings](https://github.com/codeneuro/neurofinder#datasets) contain `images/*.tiff`, `regions/regions.json`, and JSON metadata. Download and extract **one training recording** (for example `neurofinder.00.00`) into `data/raw/`. The benchmark test recordings have no public ROI labels, so they cannot be used for this inspection or our held-out scoring.

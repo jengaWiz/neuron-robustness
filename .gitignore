@@ -5,3 +5,8 @@ results/
 __pycache__/
 .venv/
 .pytest_cache/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.pyc
