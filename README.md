@@ -66,4 +66,10 @@ Train and evaluate the two learned methods with `python -m scripts.train_random_
 
 Run `python -m scripts.evaluate_robustness` after the clean evaluations above. The script applies the fixed [noise and contrast protocol](configs/robustness.yaml) to normalized test summaries, checks that the zero-degradation results reproduce the clean test scores, and writes metrics, curves, and example images under `results/robustness/`. No model is retrained or retuned. [The Stage 5 report](reports/stage5_robustness.md) contains the verified results and their limitations; [the curves](reports/figures/stage5_robustness_curves.png) and metric CSVs are committed so the findings are visible without redistributing raw recordings or model checkpoints.
 
-Stages 1–5 now have working code and recorded results. Stage 6 is the final failure-case and paired-recording analysis; Stage 7 is the final ACM paper, presentation, and submission.
+## Stage 6: paired changes and failure cases
+
+Run `python -m scripts.analyze_robustness` to compare each degraded score with the same recording's clean score. The [paired analysis](reports/stage6_failure_analysis.md) includes all 120 recording-level changes and a [gallery of real detection errors](reports/figures/stage6_failure_examples.png). Recreate the gallery with `python -m scripts.plot_failure_cases` after the clean predictions are saved. The gallery script checks its selected cases against the same one-to-one IoU matching used for the metrics.
+
+## Stage 7: final deliverables
+
+The final ACM paper and presentation are in [reports/final](reports/final). All core experiment stages now have working code, recorded findings, and documented reproduction commands. Raw recordings and trained checkpoints remain local; the public repository contains the fixed protocol, source, aggregate results, and final deliverables.
