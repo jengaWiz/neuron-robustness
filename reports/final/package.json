@@ -1,0 +1,12 @@
+{
+  "name": "neuron-robustness-presentation",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Rebuild the CSS 486 final presentation from committed results",
+  "scripts": {
+    "build": "node build_presentation.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "4.0.1"
+  }
+}
