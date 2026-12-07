@@ -1,0 +1,74 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false,printccs=false,printfolios=true}
+\setcopyright{none}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\title{Robustness of Three Neuron Segmentation Methods to Noise and Reduced Contrast in Calcium Imaging}
+\author{Ayaan Ali}
+\affiliation{\institution{University of Washington Bothell}\department{CSS 486 Machine Intelligence}\city{Bothell}\state{Washington}\country{USA}}
+\begin{document}
+\begin{abstract}
+We compare a threshold-and-morphology baseline, a random-forest pixel classifier, and a compact U-Net on 19 labeled Neurofinder recordings split into 12 training, 3 validation, and 4 held-out test recordings. Each input is a normalized mean of 128 sampled movie frames. Clean mean neuron-level F1 scores are 0.162, 0.088, and 0.131, respectively, with low recall for every method under one-to-one region matching at intersection-over-union greater than 0.5. Under fixed-model Gaussian noise of standard deviation 0.15, pixel Dice decreases on all four test recordings for all three methods, though F1 moves in both directions. At isolated contrast factor 0.2, mean F1 falls to 0.001 for the forest and 0.072 for U-Net. The baseline remains unchanged because its percentile rule is invariant to this positive scaling. Examples show a missed ROI, an annotation-free false positive, and a possible merged component. Results characterize this summary-image protocol rather than general microscope robustness.
+\end{abstract}
+\maketitle
+\section{Introduction and Related Work}
+Calcium imaging records changing fluorescence from neurons. Separating a recording into individual regions precedes activity-trace analysis, yet weak contrast, background variation, and noise complicate detection. Suite2p and CaImAn are established movie-analysis pipelines~\cite{pachitariu2017suite2p,giovannucci2019caiman}. U-Net introduced an encoder--decoder model for biomedical segmentation~\cite{ronneberger2015unet}; convolutional approaches have also been applied to Neurofinder summary images~\cite{klibisz2017fast} and spatiotemporal calcium recordings~\cite{soltanian2019fast}. This study asks how three accessible methods respond when the same held-out summary images receive controlled degradations. Models and settings are frozen, as in corruption testing~\cite{hendrycks2019benchmarking}.
+
+\section{Data and Experimental Design}
+\textbf{Data.} The 19 labeled Neurofinder recordings are partitioned by recording into training (12), validation (3), and test (4); the test set has 1,296 annotated regions of interest (ROIs). We average 128 evenly spaced TIFF frames per movie, clip the result at its first and 99th intensity percentiles, and scale to $[0,1]$. ROI coordinates are read as row and column. Their union supplies a pixel mask while original ROIs remain available for instance matching. A sampled mean can omit short transients and discards temporal evidence.
+
+\textbf{Methods.} The baseline subtracts an $\sigma=8$ Gaussian background from an $\sigma=1$ smoothed image, thresholds at the residual's 95th percentile, applies opening and closing, and retains components of 60--500 pixels. The forest uses seven local intensity, smoothing, contrast, variation, and gradient features; 100 trees (maximum depth 14; minimum leaf size 5) were fit on 120,000 class-balanced training pixels. Its probability cutoff is 0.7 and component range 40--500 pixels. The two-downsampling-level U-Net has 16 base channels and trains on $128\times128$ patches with Adam and weighted binary-cross-entropy plus soft-Dice loss; validation early stopping selected epoch 14. Its cutoff is 0.7 and component range 60--500 pixels. All three share the four-connected morphology and component-labeling implementation. Settings were chosen from 45, 30, and 30 validation configurations, respectively, then frozen for testing.
+
+\textbf{Scoring.} Predicted components and annotated ROIs are paired one-to-one by maximum-overlap assignment. A match counts only at pixel intersection-over-union (IoU) \emph{strictly} above 0.5. Neuron $F_1=2PR/(P+R)$ follows the resulting detection counts. Pixel Dice is $2|A\cap B|/(|A|+|B|)$ for prediction and annotation unions. Scores are computed per recording, then averaged equally across the four held-out recordings. All methods and degradations use the same matching procedure.
+
+\textbf{Degradations.} Inputs are degraded after normalization, clipped to $[0,1]$, and never renormalized. Independent additive Gaussian noise has standard deviation $0$, $0.03$, $0.06$, $0.10$, or $0.15$; each nonzero level has three seeded draws per recording. Isolated contrast is $I'=m+c(I-m)$ for original image median $m$ and $c\in\{1.0,0.8,0.6,0.4,0.2\}$. The baseline keeps its fixed 95th-percentile \emph{rule}, whose numerical cutoff is recomputed per image. Models, probability cutoffs, component ranges, morphology, and annotations remain fixed. Noise replicates are averaged within a recording before recording scores are averaged. The evaluator verifies that zero degradation reproduces saved clean scores.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.98\textwidth]{figures/clean_comparison.pdf}
+\Description{Five crops of the same held-out mean show image, annotated ROIs, and real predictions from the threshold, forest, and U-Net methods. Predictions are sparse.}
+\caption{A $192\times192$ crop from held-out recording 02.01. Magenta outlines denote annotations in the ground-truth panel and saved predictions in the three method panels.}\label{fig:clean}
+\end{figure*}
+\begin{table}[t]
+\caption{Clean held-out scores: four-recording means. Matches pool ROIs.}\label{tab:clean}
+\centering\begin{tabular}{lccc}\toprule
+Method & Neuron $F_1$ & Pixel Dice & Matches / 1296 \\\midrule
+Threshold & \textbf{0.1619} & \textbf{0.2052} & 107 \\
+Random forest & 0.0882 & 0.1771 & 61 \\
+U-Net & 0.1307 & 0.1718 & 86 \\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+\textbf{Clean images.} The threshold baseline leads on both reported means (Table~\ref{tab:clean}). Only 61--107 of 1,296 annotated ROIs match, so missed cells dominate every method. Baseline F1 varies from 0.060 to 0.322 by recording. Figure~\ref{fig:clean} shows a real sparse-prediction crop without claiming it represents all recordings.
+\begin{figure*}[t]
+\centering\includegraphics[width=.92\textwidth]{figures/robustness_curves.pdf}
+\Description{Four plots show mean neuron F1 and pixel Dice across Gaussian noise and contrast levels for three methods.}
+\caption{Held-out means across tested severity settings. Noise points average three seeded draws per recording before the four-recording mean. Lines connect measured settings.}\label{fig:curves}
+\end{figure*}
+\begin{table}[t]
+\caption{Mean neuron F1 / pixel Dice at clean and strongest tested settings.}\label{tab:severe}
+\centering\begin{tabular}{lccc}\toprule
+Condition & Threshold & Forest & U-Net \\\midrule
+Clean & .1619 / .2052 & .0882 / .1771 & .1307 / .1718 \\
+Noise $\sigma=.15$ & .1577 / .1801 & .0929 / .1497 & .1302 / .1593 \\
+Contrast $c=.2$ & .1619 / .2052 & .0012 / .0047 & .0715 / .0875 \\\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Noise.} At $\sigma=.15$, mean Dice drops by 0.0250, 0.0273, and 0.0125 for threshold, forest, and U-Net. Paired with each recording's own clean score, Dice drops on \emph{all four} recordings for every method. Mean F1 changes by $-0.0043$, $+0.0047$, and $-0.0005$, decreasing on two, one, and two recordings. The small forest F1 increase therefore accompanies worse pixel overlap; strict IoU matching can change abruptly near its cutoff. It does not establish better segmentation.
+
+\textbf{Contrast.} At $c=.2$, forest and U-Net mean F1 drop by 0.0871 and 0.0592, and each declines on all four recordings. Their Dice drops by 0.1724 and 0.0844. Baseline scores and predictions are identical at all positive contrast factors tested. Its Gaussian-difference response and 95th-percentile threshold both scale by $c$, leaving selected pixels and later components unchanged. This algebraic invariance does not imply robustness to real dim recordings with an independent noise floor.
+\begin{figure*}[t]
+\centering\includegraphics[width=.91\textwidth]{figures/failure_examples.png}
+\Description{Three real held-out crops show a missed U-Net ROI, an annotation-free forest component, and one U-Net component spanning two ROIs. Cyan marks annotations, magenta predictions, and orange the highlighted case.}
+\caption{Illustrative clean-test errors from recording 02.01. Cyan: annotation; magenta: prediction; orange: selected case. Left: ROI 22 is unmatched for U-Net. Middle: forest component 34 has zero annotated-pixel overlap. Right: U-Net component 38 covers at least 25\% of each of two ROIs and may be a merge. Cases do not estimate prevalence or establish a cause.}\label{fig:errors}
+\end{figure*}
+
+\section{Discussion and Conclusion}
+Figure~\ref{fig:errors} grounds the aggregate scores in real saved predictions. One missed ROI is visually faint in this sampled mean, one forest prediction has no annotated pixels, and one U-Net component spans two annotations. These are observations, not a demonstration of why they occurred. Settings were not changed after viewing test cases.
+
+Only four labeled recordings are held out, so paired changes are descriptive rather than population estimates. Three noise draws cover limited stochastic variation. Independent Gaussian noise does not model motion, structured neuropil contamination, or signal-dependent sensor effects. Isolated contrast scales signal and background together without retaining an independent noise floor. The 128-frame mean discards temporal information used by movie-based pipelines. Future work should audit misses and possible merges across recordings, then examine temporal features and combined noise plus contrast using training and validation data before any new held-out evaluation.
+
+The public repository contains split/configuration manifests, source, aggregate and per-recording metrics, paired differences, figure scripts, and this paper's source. Raw recordings and checkpoints remain excluded; its README describes how to reproduce training and evaluation. Under the fixed summary-image protocol, the simple baseline leads on clean detection; all three methods lose pixel overlap at the strongest tested noise; and the learned models lose F1 consistently under severe isolated contrast reduction. The baseline's contrast invariance is specific to the chosen transform.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}
