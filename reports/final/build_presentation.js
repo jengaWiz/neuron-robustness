@@ -55,17 +55,33 @@ function data(mode,metric,levels) {return ['baseline','random_forest','unet'].ma
 }
 // 2 Brief goal and prior work.
 {
- const s=base('Goal and related work',2);
- text(s,'When image quality falls, which method still finds individual neurons?',.71,1.44,11.83,.72,27,C.ink,true);
- rect(s,.73,2.60,5.75,2.42,C.pale,C.grid,.08);
- text(s,'Existing work',.96,2.84,5.23,.38,20,C.magenta,true);
- text(s,'Suite2p and CaImAn analyze calcium movies. U-Net and later CNNs segment biomedical and calcium images.',.96,3.40,5.19,1.27,19,C.ink);
- rect(s,6.78,2.60,5.75,2.42,C.pale,C.grid,.08);
- text(s,'Our objective',7.01,2.84,5.22,.38,20,C.magenta,true);
- text(s,'Compare a threshold baseline, a random forest, and a U-Net on the same held-out recordings under fixed noise and contrast tests.',7.01,3.40,5.16,1.30,19,C.ink);
- text(s,'Published scores use different movies, inputs, and splits, so we compare methods within one shared protocol.',.77,5.67,11.75,.71,18,C.muted);
- text(s,'Pachitariu et al. (2017) · Giovannucci et al. (2019) · Ronneberger et al. (2015) · Soltanian-Zadeh et al. (2019)',.78,6.77,11.73,.25,11,C.muted);
- note(s,threeMinuteMode ? 'About 20 seconds. “Earlier work includes Suite2p, CaImAn, and CNN segmentation. My objective was to compare a simple threshold, a random forest, and U-Net fairly on the same held-out recordings and degradations.” Pause briefly after the question. Do not read the citations aloud.' : 'Open with the problem: a neuron may be hard to see in noisy calcium imaging. Existing systems include Suite2p (Pachitariu et al., 2017), CaImAn (Giovannucci et al., 2019), U-Net (Ronneberger et al., 2015), and calcium-imaging CNNs (Klibisz et al., 2017; Soltanian-Zadeh et al., 2019). We are not claiming a new architecture. Our contribution is a controlled comparison on the same split and degradations. Speak slowly and pause after the question.');
+ if (threeMinuteMode) {
+  const s=base('Research idea at a glance',2);
+  text(s,'Can we still outline the same neurons when an image gets noisy or dim?',.70,1.39,11.91,.70,27,C.ink,true);
+  const stages=[
+   ['Input','Calcium movie → 128-frame mean image'],
+   ['Output','Predicted outlines of individual neurons'],
+   ['Test','Add noise or lower contrast; compare 3 detectors to labels']
+  ];
+  stages.forEach((a,i)=>{const x=.72+i*4.20;rect(s,x,2.52,3.84,1.84,C.pale,C.grid,.08);text(s,a[0],x+.18,2.76,3.45,.39,22,C.magenta,true);text(s,a[1],x+.18,3.30,3.45,.72,19,C.ink);if(i<2)text(s,'→',x+3.90,3.18,.24,.39,21,C.magenta,true);});
+  text(s,'Why it matters: missed or merged cells can distort later per-neuron activity analysis.',.77,4.89,11.76,.59,20,C.ink,true);
+  text(s,'Existing work: Suite2p and CaImAn analyze movies; U-Net-inspired models learn segmentation.',.77,5.75,11.76,.56,18,C.muted);
+  text(s,'Our contribution: one fixed split and scoring rule for a controlled robustness comparison.',.77,6.40,11.75,.39,17,C.muted);
+  text(s,'Pachitariu et al. (2017) · Giovannucci et al. (2019) · Ronneberger et al. (2015)',.78,6.93,11.72,.20,10,C.muted);
+  note(s,'About 20 seconds. “Calcium movies contain faint neurons. We average frames and ask three methods to outline each cell. Then we add noise or reduce contrast and compare predictions with labeled regions. Suite2p, CaImAn, and U-Net are related approaches.” Pause briefly after the question.');
+ } else {
+  const s=base('Goal and related work',2);
+  text(s,'When image quality falls, which method still finds individual neurons?',.71,1.44,11.83,.72,27,C.ink,true);
+  rect(s,.73,2.60,5.75,2.42,C.pale,C.grid,.08);
+  text(s,'Existing work',.96,2.84,5.23,.38,20,C.magenta,true);
+  text(s,'Suite2p and CaImAn analyze calcium movies. U-Net and later CNNs segment biomedical and calcium images.',.96,3.40,5.19,1.27,19,C.ink);
+  rect(s,6.78,2.60,5.75,2.42,C.pale,C.grid,.08);
+  text(s,'Our objective',7.01,2.84,5.22,.38,20,C.magenta,true);
+  text(s,'Compare a threshold baseline, a random forest, and a U-Net on the same held-out recordings under fixed noise and contrast tests.',7.01,3.40,5.16,1.30,19,C.ink);
+  text(s,'Published scores use different movies, inputs, and splits, so we compare methods within one shared protocol.',.77,5.67,11.75,.71,18,C.muted);
+  text(s,'Pachitariu et al. (2017) · Giovannucci et al. (2019) · Ronneberger et al. (2015) · Soltanian-Zadeh et al. (2019)',.78,6.77,11.73,.25,11,C.muted);
+  note(s,'Open with the problem: a neuron may be hard to see in noisy calcium imaging. Existing systems include Suite2p (Pachitariu et al., 2017), CaImAn (Giovannucci et al., 2019), U-Net (Ronneberger et al., 2015), and calcium-imaging CNNs (Klibisz et al., 2017; Soltanian-Zadeh et al., 2019). We are not claiming a new architecture. Our contribution is a controlled comparison on the same split and degradations. Speak slowly and pause after the question.');
+ }
 }
 if (!threeMinuteMode) {
 // 3 Reproducible data and evaluation flow.
