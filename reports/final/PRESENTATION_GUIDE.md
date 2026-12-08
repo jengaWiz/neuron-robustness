@@ -2,7 +2,20 @@
 
 ## Which deck to use
 
-The [short deck](CSS486_Final_Presentation_Short.pptx) is the default if the slot is about five minutes. It has nine slides and can be presented in about four minutes, leaving roughly one minute for a question. The [full deck](CSS486_Final_Presentation.pptx) has twelve slides, including degradation images, individual error examples, and a source slide. Use it when the assigned slot is closer to eight or ten minutes. The course maximum is `120 minutes / number of students`; confirm the class size or instructor's stated limit before presenting.
+For the confirmed **three-minute limit**, use the [six-slide deck](CSS486_Final_Presentation_3min.pptx). Its speaking notes target about two minutes and thirty seconds, leaving about thirty seconds for a question or transitions. The [nine-slide deck](CSS486_Final_Presentation_Short.pptx) is for a roughly five-minute slot; the [full deck](CSS486_Final_Presentation.pptx) has twelve slides for a longer slot or backup examples.
+
+## Three-minute talk
+
+| Slide | Target | Main point |
+| --- | ---: | --- |
+| 1. Title | 10 s | Three neuron detectors are tested as image quality falls. |
+| 2. Goal and related work | 20 s | Suite2p, CaImAn, and CNNs provide context; this project makes a controlled comparison. |
+| 3. Method | 35 s | Explain the 12/3/4 recording split, 128-frame mean, three detectors, fixed settings, and one-to-one IoU matching. |
+| 4. Clean example | 30 s | Show real annotations and predictions; report threshold F1 0.162 and 107/1,296 matched ROIs. |
+| 5. Robustness | 35 s | Point to Dice falling with noise and forest/U-Net F1 falling with contrast. Qualify the flat threshold line. |
+| 6. Conclusion | 20 s | Name low recall, four test recordings, and the next combined degradation test. |
+
+Total: **2:30**. Practice the notes aloud once with a timer. If they run longer than 2:30, shorten the explanation of the related systems before speaking faster. Do not attempt a live code demo in this three-minute slot; the real predictions and charts already demonstrate the result.
 
 ## Four-minute core talk (short deck)
 
