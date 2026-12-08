@@ -3,6 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const pptxgen = require('pptxgenjs');
 const pptx = new pptxgen();
+const shortMode = process.argv.includes('--short');
+let slideNumber = 0;
 pptx.layout = 'LAYOUT_WIDE';
 pptx.author = 'Ayaan Ali';
 pptx.subject = 'CSS 486 final research presentation';
@@ -20,9 +22,10 @@ function rect(slide,x,y,w,h,fill,line=fill,radius=0) {
   slide.addShape(radius?S.roundRect:S.rect,{x,y,w,h,rectRadius:radius,fill:{color:fill},line:{color:line,width:0.5}});
 }
 function base(title,number,dark=false) {
+  slideNumber += 1;
   const s=pptx.addSlide(); s.background={color:dark?C.ink:C.white};
   if(title) text(s,title,.62,.42,12.05,.64,32,dark?C.white:C.ink,true);
-  text(s,String(number).padStart(2,'0'),12.18,7.05,.48,.23,10,dark?'B9CDD1':C.muted,false,{align:'right'});
+  text(s,String(slideNumber).padStart(2,'0'),12.18,7.05,.48,.23,10,dark?'B9CDD1':C.muted,false,{align:'right'});
   return s;
 }
 function image(slide,file,x,y,w,h,alt) { slide.addImage({path:file,x,y,w,h,altText:alt}); }
@@ -48,80 +51,100 @@ function data(mode,metric,levels) {return ['baseline','random_forest','unet'].ma
  image(s,fig('degradation_examples.png'),7.1,1.4,5.55,4.4,'Real test image with clean, noisy, and reduced-contrast predictions');
  note(s,'This project compares three segmentation methods on labeled Neurofinder recordings. The cover visual uses actual held-out predictions and controlled synthetic degradation.');
 }
-// 2 Research flow.
+// 2 Brief goal and prior work.
 {
- const s=base('One experiment, three fixed methods',2); text(s,'Question',.67,1.33,1.3,.35,17,C.magenta,true);
- text(s,'How do neuron detections change as noise rises or contrast falls?',.67,1.79,11.5,.58,25,C.ink,true);
- const boxes=[['Dataset','19 labeled recordings'],['Preprocessing','128-frame means'],['Three methods','Threshold · forest · U-Net'],['Evaluation','One-to-one ROI IoU > 0.5'],['Robustness','Fixed-model degradation']];
- boxes.forEach((b,i)=>{let x=.7+i*2.54;rect(s,x,3.52,2.25,1.35,C.pale,C.grid,.1);text(s,b[0],x+.14,3.77,1.97,.34,20,C.ink,true);text(s,b[1],x+.14,4.17,1.97,.49,14,C.muted);if(i<4)text(s,'→',x+2.29,3.88,.24,.36,20,C.magenta,true,{align:'center'});});
- note(s,'The complete workflow uses recording-level splits. Only training and validation data choose settings. Every severity uses the same held-out images and annotations.');
+ const s=base('Goal and related work',2);
+ text(s,'When image quality falls, which method still finds individual neurons?',.71,1.44,11.83,.72,27,C.ink,true);
+ rect(s,.73,2.60,5.75,2.42,C.pale,C.grid,.08);
+ text(s,'Existing work',.96,2.84,5.23,.38,20,C.magenta,true);
+ text(s,'Suite2p and CaImAn analyze calcium movies. U-Net and later CNNs segment biomedical and calcium images.',.96,3.40,5.19,1.27,19,C.ink);
+ rect(s,6.78,2.60,5.75,2.42,C.pale,C.grid,.08);
+ text(s,'Our objective',7.01,2.84,5.22,.38,20,C.magenta,true);
+ text(s,'Compare a threshold baseline, a random forest, and a U-Net on the same held-out recordings under fixed noise and contrast tests.',7.01,3.40,5.16,1.30,19,C.ink);
+ text(s,'Published scores use different movies, inputs, and splits, so we compare methods within one shared protocol.',.77,5.67,11.75,.71,18,C.muted);
+ text(s,'Pachitariu et al. (2017) · Giovannucci et al. (2019) · Ronneberger et al. (2015) · Soltanian-Zadeh et al. (2019)',.78,6.77,11.73,.25,11,C.muted);
+ note(s,'Open with the problem: a neuron may be hard to see in noisy calcium imaging. Existing systems include Suite2p (Pachitariu et al., 2017), CaImAn (Giovannucci et al., 2019), U-Net (Ronneberger et al., 2015), and calcium-imaging CNNs (Klibisz et al., 2017; Soltanian-Zadeh et al., 2019). We are not claiming a new architecture. Our contribution is a controlled comparison on the same split and degradations. Speak slowly and pause after the question.');
 }
-// 3 Data and scoring.
+// 3 Reproducible data and evaluation flow.
 {
- const s=base('The unit of evaluation is a recording',3); 
- const cards=[['12','train recordings'],['3','validation recordings'],['4','held-out test recordings'],['1,296','test ROIs']];
- cards.forEach((c,i)=>{const x=.68+i*3.17;rect(s,x,1.48,2.86,1.45,C.pale,C.grid,.08);text(s,c[0],x+.17,1.64,2.45,.57,34,i===3?C.magenta:C.ink,true);text(s,c[1],x+.17,2.32,2.45,.35,16,C.muted);});
- text(s,'A predicted component can match one annotated ROI only when IoU > 0.5.',.73,3.63,11.8,.62,23,C.ink,true);
- text(s,'Neuron F1 measures matched cells. Pixel Dice measures overlap of the complete masks.',.73,4.45,11.6,.8,19,C.muted);
- note(s,'The four held-out recordings contain 1,296 annotated ROIs. We average metrics across recordings, rather than treating all pixels or cells as independent test samples.');
+ const s=base('From raw movie to held-out score',3);
+ const cards=[['12','train'],['3','validation'],['4','test'],['1,296','test ROIs']];
+ cards.forEach((c,i)=>{const x=.73+i*3.13;rect(s,x,1.41,2.79,1.17,C.pale,C.grid,.08);text(s,c[0],x+.15,1.57,1.50,.54,32,i===3?C.magenta:C.ink,true);text(s,c[1],x+1.42,1.73,1.19,.37,16,C.muted);});
+ const boxes=[['Neurofinder','labeled movies'],['Sample','128 frames'],['Normalize','mean image'],['Detect','three methods'],['Score','IoU > 0.5']];
+ boxes.forEach((b,i)=>{let x=.72+i*2.54;rect(s,x,3.37,2.24,1.45,C.pale,C.grid,.08);text(s,b[0],x+.13,3.58,1.98,.34,19,C.ink,true);text(s,b[1],x+.13,4.09,1.98,.47,15,C.muted);if(i<4)text(s,'→',x+2.29,3.84,.24,.35,20,C.magenta,true,{align:'center'});});
+ text(s,'Split by recording. Choose settings on validation data. Keep test annotations and models fixed.',.77,5.65,11.72,.83,20,C.ink,true);
+ note(s,'Each recording contributes 128 evenly spaced frames. We average and normalize to a 0-to-1 image, keeping ROI coordinates as ground truth. The four held-out recordings have 1,296 ROIs. Training and validation choose models and settings; test recordings are only scored. IoU strictly greater than 0.5 determines one-to-one matches. A recording, not a frame or a pixel, is the evaluation unit.');
 }
-// 4 Real clean comparison.
+// 4 Essential algorithm details.
 {
- const s=base('Clean predictions miss many annotated ROIs',4);
+ const s=base('Three methods, one scoring rule',4);
+ const methods=[
+  ['Threshold','Local brightness above the 95th percentile','Gaussian background subtraction, morphology, components'],
+  ['Random forest','100 trees classify pixels from 7 image features','Intensity, local contrast, variation, gradient; cutoff 0.7'],
+  ['U-Net','Small encoder–decoder predicts pixel probabilities','128 × 128 training patches, 16 base channels; cutoff 0.7']
+ ];
+ methods.forEach((a,i)=>{const x=.7+i*4.20;rect(s,x,1.53,3.84,3.53,C.pale,C.grid,.08);text(s,a[0],x+.19,1.80,3.42,.42,24,C.magenta,true);text(s,a[1],x+.19,2.55,3.42,.93,20,C.ink,true);text(s,a[2],x+.19,3.78,3.42,.95,16,C.muted);});
+ rect(s,.73,5.49,11.84,.85,'E7F1F3','E7F1F3',.06);
+ text(s,'All methods: connected components → one-to-one ROI match at IoU > 0.5 → F1 and Dice',.98,5.72,11.26,.47,18,C.ink,true);
+ note(s,'Threshold is a hand-designed local-brightness rule. The forest classifies each pixel from seven local image features. U-Net learns spatial patterns from image patches. Validation selects thresholds and area ranges, then all settings are frozen. All three use the same morphology and connected-component implementation; a prediction counts as a found neuron only when one-to-one IoU is strictly greater than 0.5. Briefly point to each column, then the common scoring rule.');
+}
+// 5 Real clean comparison.
+{
+ const s=base('Clean predictions miss many annotated ROIs',5);
  image(s,path.join(root,'..','midpoint','figures','clean_comparison.png'),.7,1.54,11.95,4.26,'Same held-out crop showing image, ground truth, threshold, forest, and U-Net predictions');
  text(s,'Held-out recording 02.01 · same 192 × 192 crop in every panel',.75,6.18,11.8,.34,15,C.muted);
  note(s,'These are real saved predictions. Magenta outlines on the ground-truth panel show annotated ROI pixels; on the model panels they show predicted regions.');
 }
-// 5 Clean quantitative result.
+// 6 Clean quantitative result.
 {
- const s=base('The threshold baseline leads on clean images',5);
+ const s=base('The threshold baseline leads on clean images',6);
  const names=['Threshold','Random forest','U-Net'];
  const values=[.1619,.0882,.1307];
  s.addChart(pptx.ChartType.bar,[{name:'Neuron F1',labels:names,values}],{x:.8,y:1.55,w:7.1,h:4.95,catAxisLabelFontFace:'Arial',catAxisLabelFontSize:15,valAxisLabelFontFace:'Arial',valAxisLabelFontSize:12,valAxisMaxVal:.2,valAxisMinVal:0,valGridLine:{color:C.grid,size:.5},showLegend:false,showValue:true,dataLabelPosition:'outEnd',dataLabelColor:C.ink,dataLabelFormatCode:'0.000',chartColors:[C.magenta],showTitle:false,showBorder:false});
  rect(s,8.55,1.71,3.96,3.78,C.pale,C.grid,.08);text(s,'107 / 1,296',8.84,2.06,3.32,.72,35,C.magenta,true);text(s,'ROIs matched by the best method',8.84,3.04,3.24,.83,19,C.ink);text(s,'Recall is low for all three methods.',8.84,4.38,3.27,.63,17,C.muted);
  note(s,'The clean mean neuron F1 values are 0.1619 for threshold, 0.0882 for forest, and 0.1307 for U-Net. The baseline also leads mean pixel Dice at 0.2052.');
 }
-// 6 Degradation examples.
-{
- const s=base('The same test image under controlled degradation',6);
+// 7 Degradation examples (full deck).
+if (!shortMode) {
+ const s=base('The same test image under controlled degradation',7);
  image(s,fig('degradation_examples.png'),.67,1.18,11.98,5.63,'Clean, Gaussian-noise, and 0.2 contrast examples with real predictions from all three models');
  text(s,'Gaussian σ = 0.15 uses one seeded draw here · contrast factor = 0.2 is deterministic',.7,6.9,11.7,.28,13,C.muted);
  note(s,'All images are normalized first. Synthetic degradation is applied afterward with no renormalization. The models and ROI annotations remain fixed.');
 }
-// 7 Noise charts.
+// 8 Noise charts.
 {
- const s=base('Noise lowers pixel overlap on every recording',7);
+ const s=base('Noise lowers pixel overlap on every recording',8);
  text(s,'Neuron F1',.8,1.34,5.1,.42,20,C.ink,true);text(s,'Pixel Dice',7.0,1.34,5.1,.42,20,C.ink,true);
  const lv=[0,.03,.06,.1,.15];chart(s,data('gaussian_noise','mean_instance_f1',lv),.55,1.84,6.05,4.61,.2);chart(s,data('gaussian_noise','mean_pixel_dice',lv),6.77,1.84,6.05,4.61,.23);
  text(s,'At σ = 0.15, Dice falls on all 4 recordings for every method.',.77,6.66,11.86,.38,17,C.magenta,true);
  note(s,'Three seeded noise draws were averaged within each recording before the four-recording mean. Forest F1 rises slightly at the strongest noise even though its pixel Dice falls on every recording.');
 }
-// 8 Contrast charts.
+// 9 Contrast charts.
 {
- const s=base('Severe contrast loss harms the learned methods',8);
+ const s=base('Severe contrast loss harms the learned methods',9);
  text(s,'Neuron F1',.8,1.34,5.1,.42,20,C.ink,true);text(s,'Pixel Dice',7.0,1.34,5.1,.42,20,C.ink,true);
  const lv=[1,.8,.6,.4,.2];chart(s,data('contrast','mean_instance_f1',lv),.55,1.84,6.05,4.61,.2);chart(s,data('contrast','mean_pixel_dice',lv),6.77,1.84,6.05,4.61,.23);
  text(s,'At factor 0.2, forest and U-Net F1 fall on all 4 recordings.',.77,6.66,11.86,.38,17,C.magenta,true);
  note(s,'Contrast is scaled around each image median. The baseline is exactly invariant to this isolated positive scaling because its Gaussian difference and percentile threshold scale together. This is not a real-world low-light guarantee.');
 }
-// 9 Failure cases.
-{
- const s=base('Three errors in real saved predictions',9);
+// 10 Failure cases (full deck).
+if (!shortMode) {
+ const s=base('Three errors in real saved predictions',10);
  image(s,fig('failure_examples.png'),.64,1.32,12.04,4.66,'Missed U-Net ROI, forest false positive, and possible U-Net merge; cyan annotations, magenta predictions, orange selected cases');
  text(s,'Cyan: annotated ROI    Magenta: prediction    Orange: selected case',.8,6.23,11.65,.34,16,C.muted);
  note(s,'Left: U-Net misses annotated ROI 22 under one-to-one IoU matching. Middle: forest component 34 has zero annotated-pixel overlap. Right: U-Net component 38 covers at least 25 percent of two annotated ROIs, making it a possible merge. These are examples, not prevalence estimates.');
 }
-// 10 Conclusion and next experiments.
+// 11 Conclusion and next experiments.
 {
- const s=base('',10,true);text(s,'What we can conclude',.7,.67,11.95,.68,36,C.white,true);
+ const s=base('',11,true);text(s,'What we can conclude',.7,.67,11.95,.68,36,C.white,true);
  const items=[['Clean','Threshold has the highest mean F1 and Dice.'],['Noise','All three lose pixel Dice on every recording at σ = 0.15.'],['Contrast','Forest and U-Net lose F1 on every recording at factor 0.2.']];
  items.forEach((a,i)=>{let y=1.65+i*1.28;rect(s,.71,y,11.9,1.03,'203841','203841',.08);text(s,a[0],.94,y+.2,2.0,.43,21,C.cyan,true);text(s,a[1],3.05,y+.2,9.17,.51,20,C.white);});
  text(s,'Next: audit misses and possible merges across recordings; test combined noise and contrast.',.74,5.82,11.62,.74,19,'D3E4E6');
  note(s,'The held-out set has four recordings. The contrast test does not preserve an independent noise floor, and the 128-frame mean loses temporal information. Further choices should use training and validation data before new held-out evaluation.');
 }
-// 11 Data and research sources.
-{
- const s=base('Data, code, and research sources',11);
+// 12 Data and research sources (full deck).
+if (!shortMode) {
+ const s=base('Data, code, and research sources',12);
  const sources=[
   ['Project code and results','github.com/jengaWiz/neuron-robustness'],
   ['Neurofinder benchmark','github.com/codeneuro/neurofinder'],
@@ -131,4 +154,8 @@ function data(mode,metric,levels) {return ['baseline','random_forest','unet'].ma
  text(s,'Full methods, limitations, and bibliography are in the final ACM paper.',.79,6.12,11.82,.47,18,C.muted);
  note(s,'The public repository contains source code, aggregate metrics, figures, the paper, and this presentation. Raw recordings and trained checkpoints are intentionally excluded.');
 }
-(async()=>{await pptx.writeFile({fileName:path.join(root,'CSS486_Final_Presentation.pptx')});console.log('Wrote 11-slide presentation');})().catch(e=>{console.error(e);process.exit(1)});
+(async()=>{
+  const filename = shortMode ? 'CSS486_Final_Presentation_Short.pptx' : 'CSS486_Final_Presentation.pptx';
+  await pptx.writeFile({fileName:path.join(root,filename)});
+  console.log(`Wrote ${slideNumber}-slide presentation: ${filename}`);
+})().catch(e=>{console.error(e);process.exit(1)});

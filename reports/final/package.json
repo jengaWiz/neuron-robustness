@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "description": "Rebuild the CSS 486 final presentation from committed results",
   "scripts": {
-    "build": "node build_presentation.js"
+    "build": "node build_presentation.js",
+    "build:short": "node build_presentation.js --short"
   },
   "dependencies": {
     "pptxgenjs": "4.0.1"
