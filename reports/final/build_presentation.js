@@ -193,12 +193,16 @@ if (threeMinuteMode) {
  // 6 One final answer and the main limitation.
  {
   const s=base('',6,true);
-  text(s,'What the experiment shows',.69,.72,11.96,.67,36,C.white,true);
-  const conclusions=[['Clean','Threshold leads, but recall is low.'],['Noise','All three lose pixel overlap.'],['Contrast','The learned methods lose neuron F1.']];
-  conclusions.forEach((a,i)=>{const y=1.69+i*1.22;rect(s,.72,y,11.88,.94,'203841','203841',.07);text(s,a[0],.97,y+.22,2.12,.43,21,C.cyan,true);text(s,a[1],3.12,y+.22,9.12,.44,20,C.white);});
-  text(s,'Limit: only four held-out recordings; the degradations are synthetic.',.76,5.70,11.62,.49,19,'D3E4E6');
-  text(s,'Next: inspect missed ROIs and test combined noise plus contrast.',.76,6.33,11.62,.48,19,'D3E4E6');
-  note(s,'About 20 seconds. “The simple baseline led on clean images, but every method had low recall. Noise reduced pixel overlap, while severe contrast reduction hurt the learned methods. These results come from four held-out recordings and synthetic changes. The next test should combine noise with contrast and audit missed cells.” Stop, thank the class, and leave time for a question.');
+  text(s,'What the measured outcomes show',.69,.64,11.96,.67,36,C.white,true);
+  const conclusions=[
+   ['Clean','Mean neuron F1: threshold .162, U-Net .131, forest .088','Best method matched only 107 / 1,296 annotated ROIs'],
+   ['Noise','At σ = .15, mean pixel Dice: .205 → .180 / .177 → .150 / .172 → .159','Threshold / forest / U-Net each fell on all 4 test recordings'],
+   ['Contrast','At factor .2, mean F1: forest .088 → .001; U-Net .131 → .072','Threshold stayed .162 under this isolated synthetic transform']
+  ];
+  conclusions.forEach((a,i)=>{const y=1.49+i*1.27;rect(s,.72,y,11.88,1.13,'203841','203841',.07);text(s,a[0],.96,y+.25,1.89,.43,21,C.cyan,true);text(s,a[1],2.81,y+.15,9.39,.38,18,C.white,true);text(s,a[2],2.81,y+.65,9.40,.30,15,'BFD4D8');});
+  text(s,'Limit: 19 labeled recordings, only four held out; degradations are synthetic.',.76,5.55,11.62,.43,18,'D3E4E6');
+  text(s,'Next: audit misses and test combined noise plus contrast.',.76,6.17,11.62,.43,18,'D3E4E6');
+  note(s,'About 30 seconds. “Clean mean F1 was .162 for threshold, .131 for U-Net, and .088 for forest; even the best method matched only 107 of 1,296 ROIs. Under strong noise, pixel Dice fell for every method on every test recording. With contrast factor .2, forest F1 fell nearly to zero and U-Net to .072. The baseline stayed flat only for this synthetic transform. We tested four recordings.” Pause for a question.');
  }
 }
 (async()=>{
