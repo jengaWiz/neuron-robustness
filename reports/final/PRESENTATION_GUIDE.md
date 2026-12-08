@@ -2,7 +2,7 @@
 
 ## Which deck to use
 
-For the confirmed **three-minute limit**, use the [six-slide deck](CSS486_Final_Presentation_3min.pptx). Its speaking notes target about two minutes and thirty seconds, leaving about thirty seconds for a question or transitions. The [nine-slide deck](CSS486_Final_Presentation_Short.pptx) is for a roughly five-minute slot; the [full deck](CSS486_Final_Presentation.pptx) has twelve slides for a longer slot or backup examples.
+For the confirmed **three-minute limit**, use the [six-slide deck](CSS486_Final_Presentation_3min.pptx). Its speaking notes target about two minutes and forty seconds, leaving about twenty seconds for a question or transitions. The [nine-slide deck](CSS486_Final_Presentation_Short.pptx) is for a roughly five-minute slot; the [full deck](CSS486_Final_Presentation.pptx) has twelve slides for a longer slot or backup examples.
 
 ## Three-minute talk
 
@@ -13,9 +13,9 @@ For the confirmed **three-minute limit**, use the [six-slide deck](CSS486_Final_
 | 3. Method | 35 s | Explain the 12/3/4 recording split, 128-frame mean, three detectors, fixed settings, and one-to-one IoU matching. |
 | 4. Clean example | 30 s | Show real annotations and predictions; report threshold F1 0.162 and 107/1,296 matched ROIs. |
 | 5. Robustness | 35 s | Point to Dice falling with noise and forest/U-Net F1 falling with contrast. Qualify the flat threshold line. |
-| 6. Conclusion | 20 s | Name low recall, four test recordings, and the next combined degradation test. |
+| 6. Measured outcomes | 30 s | Give clean F1 and matched-ROI counts, then the severe noise and contrast outcomes. Name the four-recording limit. |
 
-Total: **2:30**. Practice the notes aloud once with a timer. If they run longer than 2:30, shorten the explanation of the related systems before speaking faster. Do not attempt a live code demo in this three-minute slot; the real predictions and charts already demonstrate the result.
+Total: **2:40**. Practice the notes aloud once with a timer. If they run longer than 2:40, shorten the explanation of the related systems before speaking faster. On the last slide, speak the main outcomes and let the audience read the exact Dice values. Do not attempt a live code demo in this three-minute slot; the real predictions and charts already demonstrate the result.
 
 ## Four-minute core talk (short deck)
 
