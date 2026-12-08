@@ -9,13 +9,13 @@ For the confirmed **three-minute limit**, use the [six-slide deck](CSS486_Final_
 | Slide | Target | Main point |
 | --- | ---: | --- |
 | 1. Title | 10 s | Three neuron detectors are tested as image quality falls. |
-| 2. Goal and related work | 20 s | Suite2p, CaImAn, and CNNs provide context; this project makes a controlled comparison. |
+| 2. Research idea | 20 s | A calcium movie becomes a summary image; methods predict neuron outlines; controlled degradation tests whether they still match labels. State why missed cells matter. |
 | 3. Method | 35 s | Explain the 12/3/4 recording split, 128-frame mean, three detectors, fixed settings, and one-to-one IoU matching. |
 | 4. Clean example | 30 s | Show real annotations and predictions; report threshold F1 0.162 and 107/1,296 matched ROIs. |
 | 5. Robustness | 35 s | Point to Dice falling with noise and forest/U-Net F1 falling with contrast. Qualify the flat threshold line. |
 | 6. Measured outcomes | 30 s | Give clean F1 and matched-ROI counts, then the severe noise and contrast outcomes. Name the four-recording limit. |
 
-Total: **2:40**. Practice the notes aloud once with a timer. If they run longer than 2:40, shorten the explanation of the related systems before speaking faster. On the last slide, speak the main outcomes and let the audience read the exact Dice values. Do not attempt a live code demo in this three-minute slot; the real predictions and charts already demonstrate the result.
+Total: **2:40**. Practice the notes aloud once with a timer. If they run longer than 2:40, shorten the related-work sentence before speaking faster. On the last slide, speak the main outcomes and let the audience read the exact Dice values. Do not attempt a live code demo in this three-minute slot; the real predictions and charts already demonstrate the result.
 
 ## Four-minute core talk (short deck)
 
