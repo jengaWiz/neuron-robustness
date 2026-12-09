@@ -8,14 +8,14 @@ For the confirmed **three-minute limit**, use the [six-slide deck](CSS486_Final_
 
 | Slide | Target | Main point |
 | --- | ---: | --- |
-| 1. Title | 10 s | Three neuron detectors are tested as image quality falls. |
-| 2. Goal and related work | 20 s | Suite2p, CaImAn, and CNNs provide context; this project makes a controlled comparison. |
-| 3. Method | 35 s | Explain the 12/3/4 recording split, 128-frame mean, three detectors, fixed settings, and one-to-one IoU matching. |
-| 4. Clean example | 30 s | Show real annotations and predictions; report threshold F1 0.162 and 107/1,296 matched ROIs. |
-| 5. Robustness | 35 s | Point to Dice falling with noise and forest/U-Net F1 falling with contrast. Qualify the flat threshold line. |
-| 6. Measured outcomes | 30 s | Give clean F1 and matched-ROI counts, then the severe noise and contrast outcomes. Name the four-recording limit. |
+| 1. Question | 10 s | Ask whether computers can find neurons in difficult calcium images. |
+| 2. Task | 25 s | Show a real image and the annotated neuron outlines; explain why one outline per cell matters. |
+| 3. Methods | 30 s | Give the 12/3/4 recording split and explain the brightness rule, decision trees, and neural network in one sentence each. |
+| 4. First result | 30 s | Show real predictions. The best method matched only 107 of 1,296 annotated neurons, about 8%. |
+| 5. Stress tests | 40 s | Show original, noisy, and low-contrast images. Explain that forest cell detection looked stable under noise while outline overlap worsened. |
+| 6. Takeaway | 25 s | The simple method led, all methods missed most cells, and one score hid worse outlines. Note the four-recording limit. |
 
-Total: **2:40**. Practice the notes aloud once with a timer. If they run longer than 2:40, shorten the explanation of the related systems before speaking faster. On the last slide, speak the main outcomes and let the audience read the exact Dice values. Do not attempt a live code demo in this three-minute slot; the real predictions and charts already demonstrate the result.
+Total: **2:40**. Practice the notes aloud once with a timer. Explain “brightness rule” as looking for pixels brighter than nearby background and “outline overlap” as how closely a predicted boundary matches an annotated one. Do not read the numeric values on slide 5 word for word. If the talk runs long, shorten the related-work names before speaking faster.
 
 ## Four-minute core talk (short deck)
 
@@ -37,7 +37,7 @@ Total: about **4 minutes**, leaving about **1 minute** in a five-minute slot for
 
 - Rehearse aloud with a timer. The table is a route, not text to read word for word.
 - Speak toward the back of the room at a steady volume. Pause after the research question and after each chart's headline finding.
-- Point to the axes and one key line before giving a number. Explain “F1” as matched neurons and “Dice” as mask overlap once, on slide 3 or 4.
+- In the three-minute deck, explain the two slide-5 scores as “how many whole cells counted as found” and “how closely the drawn outlines overlap.” Give their formal F1 and Dice names only if asked.
 - Let the audience inspect the clean crop for a few seconds. Identify magenta outlines as labels in the ground-truth panel and predictions in the method panels.
 - End on the conclusion slide. Open the full deck's failure examples or source slide only if a question calls for them.
 
