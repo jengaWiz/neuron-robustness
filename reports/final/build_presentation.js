@@ -47,25 +47,46 @@ const rows=csv.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[head[i],
 function data(mode,metric,levels) {return ['baseline','random_forest','unet'].map((model,i)=>({name:['Threshold','Random forest','U-Net'][i],labels:levels.map(String),values:levels.map(level=>Number(rows.find(r=>r.model===model&&r.mode===mode&&Number(r.level)===level)[metric]))}));}
 // 1 Cover.
 {
- const s=base('',1,true); text(s,'Robustness of neuron\nsegmentation methods',.68,1.00,6.25,1.55,42,C.white,true);
- text(s,'Noise and reduced contrast in calcium imaging',.72,3.08,5.72,.78,22,'B9D5DA');
- text(s,'Ayaan Ali  |  CSS 486 Machine Intelligence',.72,6.48,6.4,.4,15,C.white);
- image(s,fig('degradation_examples.png'),7.1,1.4,5.55,4.4,'Real test image with clean, noisy, and reduced-contrast predictions');
- note(s,threeMinuteMode ? 'About 10 seconds. “I compared three ways to find neurons when calcium images get noisy or lose contrast.” Start at a calm pace and speak toward the back of the room.' : 'This project compares three segmentation methods on labeled Neurofinder recordings. The cover visual uses actual held-out predictions and controlled synthetic degradation.');
+ const s=base('',1,true);
+ if (threeMinuteMode) {
+  text(s,'Can computers find neurons\nin difficult images?',.68,1.07,6.35,1.69,40,C.white,true);
+  text(s,'Three approaches to calcium imaging',.72,3.30,5.85,.68,22,'B9D5DA');
+  text(s,'Ayaan Ali  |  CSS 486 Machine Intelligence',.72,6.47,6.5,.42,15,C.white);
+  image(s,fig('audience_task.png'),7.10,1.64,5.57,3.00,'Real calcium summary image beside annotated neuron outlines');
+  note(s,'About 10 seconds. “This project asks whether a computer can still identify neurons when microscope images are hard to see.” Speak toward the back of the room and pause briefly on the image.');
+ } else {
+  text(s,'Robustness of neuron\nsegmentation methods',.68,1.00,6.25,1.55,42,C.white,true);
+  text(s,'Noise and reduced contrast in calcium imaging',.72,3.08,5.72,.78,22,'B9D5DA');
+  text(s,'Ayaan Ali  |  CSS 486 Machine Intelligence',.72,6.48,6.4,.4,15,C.white);
+  image(s,fig('degradation_examples.png'),7.1,1.4,5.55,4.4,'Real test image with clean, noisy, and reduced-contrast predictions');
+  note(s,'This project compares three segmentation methods on labeled Neurofinder recordings. The cover visual uses actual held-out predictions and controlled synthetic degradation.');
+ }
 }
 // 2 Brief goal and prior work.
 {
- const s=base('Goal and related work',2);
- text(s,'When image quality falls, which method still finds individual neurons?',.71,1.44,11.83,.72,27,C.ink,true);
- rect(s,.73,2.60,5.75,2.42,C.pale,C.grid,.08);
- text(s,'Existing work',.96,2.84,5.23,.38,20,C.magenta,true);
- text(s,'Suite2p and CaImAn analyze calcium movies. U-Net and later CNNs segment biomedical and calcium images.',.96,3.40,5.19,1.27,19,C.ink);
- rect(s,6.78,2.60,5.75,2.42,C.pale,C.grid,.08);
- text(s,'Our objective',7.01,2.84,5.22,.38,20,C.magenta,true);
- text(s,'Compare a threshold baseline, a random forest, and a U-Net on the same held-out recordings under fixed noise and contrast tests.',7.01,3.40,5.16,1.30,19,C.ink);
- text(s,'Published scores use different movies, inputs, and splits, so we compare methods within one shared protocol.',.77,5.67,11.75,.71,18,C.muted);
- text(s,'Pachitariu et al. (2017) · Giovannucci et al. (2019) · Ronneberger et al. (2015) · Soltanian-Zadeh et al. (2019)',.78,6.77,11.73,.25,11,C.muted);
- note(s,threeMinuteMode ? 'About 20 seconds. “Earlier work includes Suite2p, CaImAn, and CNN segmentation. My objective was to compare a simple threshold, a random forest, and U-Net fairly on the same held-out recordings and degradations.” Pause briefly after the question. Do not read the citations aloud.' : 'Open with the problem: a neuron may be hard to see in noisy calcium imaging. Existing systems include Suite2p (Pachitariu et al., 2017), CaImAn (Giovannucci et al., 2019), U-Net (Ronneberger et al., 2015), and calcium-imaging CNNs (Klibisz et al., 2017; Soltanian-Zadeh et al., 2019). We are not claiming a new architecture. Our contribution is a controlled comparison on the same split and degradations. Speak slowly and pause after the question.');
+ if (threeMinuteMode) {
+  const s=base('The task: draw an outline around each neuron',2);
+  image(s,fig('audience_task.png'),.71,1.44,7.00,3.66,'Same real calcium image without and with annotated neuron outlines');
+  rect(s,8.04,1.50,4.53,3.58,C.pale,C.grid,.08);
+  text(s,'Why?',8.33,1.79,3.89,.42,22,C.magenta,true);
+  text(s,'Calcium imaging records cells glowing over time. We need one outline per neuron to study each cell separately.',8.33,2.39,3.89,1.30,20,C.ink);
+  text(s,'Challenge: faint or touching cells can be missed or merged.',8.33,4.02,3.90,.78,18,C.ink,true);
+  text(s,'Related work: Suite2p and CaImAn analyze calcium movies; U-Net is an image-segmentation model.',.80,5.64,11.81,.70,18,C.muted);
+  text(s,'Pachitariu et al. (2017) · Giovannucci et al. (2019) · Ronneberger et al. (2015)',.80,6.78,11.80,.22,10,C.muted);
+  note(s,'About 25 seconds. “This is a calcium image. The pink lines are neurons marked by researchers. We want a computer to draw those lines so we can study each cell separately. Some cells are faint or touch. Existing tools include Suite2p, CaImAn, and U-Net.”');
+ } else {
+  const s=base('Goal and related work',2);
+  text(s,'When image quality falls, which method still finds individual neurons?',.71,1.44,11.83,.72,27,C.ink,true);
+  rect(s,.73,2.60,5.75,2.42,C.pale,C.grid,.08);
+  text(s,'Existing work',.96,2.84,5.23,.38,20,C.magenta,true);
+  text(s,'Suite2p and CaImAn analyze calcium movies. U-Net and later CNNs segment biomedical and calcium images.',.96,3.40,5.19,1.27,19,C.ink);
+  rect(s,6.78,2.60,5.75,2.42,C.pale,C.grid,.08);
+  text(s,'Our objective',7.01,2.84,5.22,.38,20,C.magenta,true);
+  text(s,'Compare a threshold baseline, a random forest, and a U-Net on the same held-out recordings under fixed noise and contrast tests.',7.01,3.40,5.16,1.30,19,C.ink);
+  text(s,'Published scores use different movies, inputs, and splits, so we compare methods within one shared protocol.',.77,5.67,11.75,.71,18,C.muted);
+  text(s,'Pachitariu et al. (2017) · Giovannucci et al. (2019) · Ronneberger et al. (2015) · Soltanian-Zadeh et al. (2019)',.78,6.77,11.73,.25,11,C.muted);
+  note(s,'Open with the problem: a neuron may be hard to see in noisy calcium imaging. Existing systems include Suite2p (Pachitariu et al., 2017), CaImAn (Giovannucci et al., 2019), U-Net (Ronneberger et al., 2015), and calcium-imaging CNNs (Klibisz et al., 2017; Soltanian-Zadeh et al., 2019). We are not claiming a new architecture. Our contribution is a controlled comparison on the same split and degradations. Speak slowly and pause after the question.');
+ }
 }
 if (!threeMinuteMode) {
 // 3 Reproducible data and evaluation flow.
@@ -159,50 +180,58 @@ if (!shortMode) {
 }
 }
 if (threeMinuteMode) {
- // 3 Method: data, models, and one scoring rule.
+ // 3 Three methods and a fair test.
  {
-  const s=base('How the comparison works',3);
-  text(s,'19 labeled recordings: 12 train · 3 validation · 4 held-out test',.78,1.40,11.75,.55,23,C.ink,true);
-  const steps=[['Prepare','Average 128 frames; normalize to 0–1'],['Detect','Threshold · forest · U-Net'],['Score','One-to-one ROI IoU > 0.5']];
-  steps.forEach((a,i)=>{const x=.72+i*4.20;rect(s,x,2.40,3.84,1.88,C.pale,C.grid,.08);text(s,a[0],x+.19,2.66,3.43,.39,22,C.magenta,true);text(s,a[1],x+.19,3.30,3.41,.63,19,C.ink);if(i<2)text(s,'→',x+3.90,3.05,.24,.38,20,C.magenta,true);});
-  text(s,'The baseline uses local brightness; the forest uses 7 image features; U-Net learns from patches.',.78,5.00,11.72,.85,20,C.ink,true);
-  text(s,'Validation chooses settings. The same fixed models and annotations are used at every severity.',.78,6.13,11.70,.46,17,C.muted);
-  note(s,'About 35 seconds. “I split 19 labeled recordings by recording. For each, I averaged 128 movie frames and normalized the mean image. The baseline detects local brightness, the forest uses seven image features, and U-Net learns from patches. I selected settings on validation data, then kept the methods fixed. A neuron counts only if one predicted component matches one annotated ROI with IoU above 0.5.”');
+  const s=base('I compared three ways to draw the outlines',3);
+  text(s,'19 labeled recordings: 12 for training · 3 to choose settings · 4 for testing',.77,1.39,11.80,.52,21,C.ink,true);
+  const methods=[
+   ['Brightness rule','Marks spots brighter than their nearby background.'],
+   ['Random forest','Many decision trees vote using pixel patterns.'],
+   ['U-Net','A neural network learns likely cell shapes from examples.']
+  ];
+  methods.forEach((a,i)=>{const x=.71+i*4.20;rect(s,x,2.34,3.84,2.60,C.pale,C.grid,.08);text(s,a[0],x+.19,2.66,3.43,.43,22,C.magenta,true);text(s,a[1],x+.19,3.40,3.43,1.12,20,C.ink);});
+  text(s,'After training, I added noise or lowered contrast in the same test images.',.79,5.49,11.68,.53,21,C.ink,true);
+  text(s,'Each method was checked against the same hand-labeled neuron outlines.',.79,6.28,11.68,.41,18,C.muted);
+  note(s,'About 30 seconds. “I used 19 recordings: twelve to train, three to choose settings, and four to test. I compared a brightness rule, a random forest that combines pixel clues, and U-Net, a neural network. All were tested on the same images after I added noise or lowered contrast.”');
  }
- // 4 A real clean comparison and the key clean result.
+ // 4 Real predictions and an accessible count of matched cells.
  {
-  const s=base('Clean test: many annotated cells are missed',4);
-  image(s,path.join(root,'..','midpoint','figures','clean_comparison.png'),.71,1.27,11.91,3.70,'Real held-out crop with mean image, ground truth, and three method predictions');
-  text(s,'Mean neuron F1',.79,5.37,2.22,.39,18,C.ink,true);
-  const scores=[['Threshold','0.162'],['Forest','0.088'],['U-Net','0.131']];
-  scores.forEach((a,i)=>{const x=3.04+i*3.16;rect(s,x,5.24,2.77,.92,C.pale,C.grid,.06);text(s,a[0],x+.13,5.42,1.52,.37,17,C.muted);text(s,a[1],x+1.57,5.37,1.00,.43,22,i===0?C.magenta:C.ink,true);});
-  text(s,'Best method matched 107 of 1,296 test ROIs.',.79,6.48,11.73,.38,18,C.magenta,true);
-  note(s,'About 30 seconds. “Here are real predictions on one held-out crop. The magenta outlines in ground truth are annotated cells; the next panels show predicted regions. All methods miss many cells. Across four test recordings the threshold baseline has the highest mean F1, 0.162, yet it matched only 107 of 1,296 annotated ROIs.”');
+  const s=base('First result: the images were already hard',4);
+  image(s,path.join(root,'..','midpoint','figures','clean_comparison.png'),.71,1.37,11.91,3.10,'Real held-out crop with image, annotated outlines, and three method predictions');
+  text(s,'Annotated neurons correctly matched across four test recordings:',.79,4.72,11.68,.42,18,C.ink,true);
+  const matched=[['Brightness rule','107'],['U-Net','86'],['Random forest','61']];
+  matched.forEach((a,i)=>{const x=.73+i*4.20;rect(s,x,5.27,3.84,.92,C.pale,C.grid,.06);text(s,a[0],x+.17,5.48,2.35,.35,17,C.muted);text(s,a[1],x+2.72,5.40,.84,.46,26,i===0?C.magenta:C.ink,true,{align:'right'});});
+  text(s,'Even without added damage, the best method matched only 8% of 1,296 annotated neurons.',.79,6.52,11.68,.41,18,C.magenta,true);
+  note(s,'About 30 seconds. “These are predictions on one real test image. The second panel shows researcher annotations; the last three show the methods’ outlines. The simple rule matched 107 cells, U-Net 86, and forest 61, out of 1,296 annotated cells. Even without added damage, the best found only eight percent.”');
  }
- // 5 Two decisive robustness results, each with a native chart.
+ // 5 Illustrate the degradations and the unexpected metric disagreement.
  {
-  const s=base('Noise and contrast change the result differently',5);
-  text(s,'Noise: pixel Dice',.80,1.28,5.54,.41,20,C.ink,true);
-  text(s,'Contrast: neuron F1',7.00,1.28,5.54,.41,20,C.ink,true);
-  chart(s,data('gaussian_noise','mean_pixel_dice',[0,.03,.06,.1,.15]),.58,1.78,6.03,4.67,.23);
-  chart(s,data('contrast','mean_instance_f1',[1,.8,.6,.4,.2]),6.77,1.78,6.03,4.67,.20);
-  text(s,'At strongest noise: Dice falls for all 3 methods on all 4 recordings.',.73,6.63,5.86,.54,16,C.magenta,true);
-  text(s,'At factor 0.2: forest and U-Net F1 fall on all 4 recordings.',6.91,6.63,5.84,.54,16,C.magenta,true);
-  note(s,'About 35 seconds. “The left chart shows pixel overlap as Gaussian noise rises. At the strongest level, Dice fell for every method on every held-out recording. The right chart shows neuron F1 as contrast falls. Forest and U-Net declined on all four recordings. The flat threshold line reflects this particular percentile rule and synthetic scaling; it is not a guarantee for real dim recordings.” Point to the axis direction and one key line on each chart.');
+  const s=base('Second result: one score hid worse outlines',5);
+  image(s,fig('audience_degradations.png'),.72,1.37,7.65,2.81,'Same real test crop shown normally, with added noise, and with lower contrast');
+  rect(s,8.64,1.44,3.97,2.08,C.pale,C.grid,.07);
+  text(s,'Added noise',8.86,1.65,3.51,.40,21,C.magenta,true);
+  text(s,'Forest cell-detection score: 0.088 → 0.093',8.86,2.14,3.50,.60,17,C.ink);
+  text(s,'But outline overlap: 0.177 → 0.150',8.86,2.91,3.50,.42,17,C.ink,true);
+  rect(s,8.64,3.77,3.97,1.95,C.pale,C.grid,.07);
+  text(s,'Lower contrast',8.86,3.98,3.51,.40,21,C.magenta,true);
+  text(s,'Forest nearly stopped matching cells; U-Net also declined.',8.86,4.48,3.50,.77,18,C.ink);
+  text(s,'The brightness rule stayed flat only in this artificial test.',.78,5.84,11.72,.52,18,C.muted);
+  text(s,'Images: one real test crop with synthetic changes. Scores: mean across four test recordings.',.78,6.60,11.70,.31,13,C.muted);
+  note(s,'About 40 seconds. “Here is the same image with added noise and reduced contrast. Under noise, the forest’s cell-detection score rose slightly, but the accuracy of its outlines fell. So one score hid a real problem. Low contrast hurt the trained models; the simple rule stayed flat only under this artificial change.”');
  }
- // 6 One final answer and the main limitation.
+ // 6 The nontrivial result, in words the audience can repeat.
  {
   const s=base('',6,true);
-  text(s,'What the measured outcomes show',.69,.64,11.96,.67,36,C.white,true);
-  const conclusions=[
-   ['Clean','Mean neuron F1: threshold .162, U-Net .131, forest .088','Best method matched only 107 / 1,296 annotated ROIs'],
-   ['Noise','At σ = .15, mean pixel Dice: .205 → .180 / .177 → .150 / .172 → .159','Threshold / forest / U-Net each fell on all 4 test recordings'],
-   ['Contrast','At factor .2, mean F1: forest .088 → .001; U-Net .131 → .072','Threshold stayed .162 under this isolated synthetic transform']
+  text(s,'What I learned',.71,.65,11.93,.70,38,C.white,true);
+  text(s,'The simplest method found more neurons, but no method found most of them.',.74,1.50,11.84,1.05,28,C.white,true);
+  const findings=[
+   ['Only 8%','The best method matched 107 of 1,296 annotated neurons.'],
+   ['Simple won','The brightness rule beat the two trained models here.'],
+   ['One score hid damage','Noise worsened outlines while the forest’s cell score rose slightly.']
   ];
-  conclusions.forEach((a,i)=>{const y=1.49+i*1.27;rect(s,.72,y,11.88,1.13,'203841','203841',.07);text(s,a[0],.96,y+.25,1.89,.43,21,C.cyan,true);text(s,a[1],2.81,y+.15,9.39,.38,18,C.white,true);text(s,a[2],2.81,y+.65,9.40,.30,15,'BFD4D8');});
-  text(s,'Limit: 19 labeled recordings, only four held out; degradations are synthetic.',.76,5.55,11.62,.43,18,'D3E4E6');
-  text(s,'Next: audit misses and test combined noise plus contrast.',.76,6.17,11.62,.43,18,'D3E4E6');
-  note(s,'About 30 seconds. “Clean mean F1 was .162 for threshold, .131 for U-Net, and .088 for forest; even the best method matched only 107 of 1,296 ROIs. Under strong noise, pixel Dice fell for every method on every test recording. With contrast factor .2, forest F1 fell nearly to zero and U-Net to .072. The baseline stayed flat only for this synthetic transform. We tested four recordings.” Pause for a question.');
+  findings.forEach((a,i)=>{const y=2.93+i*1.02;rect(s,.74,y,11.82,.84,'203841','203841',.07);text(s,a[0],.95,y+.17,3.09,.42,20,C.cyan,true);text(s,a[1],4.09,y+.17,8.13,.43,18,C.white);});
+  text(s,'Limit: only four held-out recordings; the image changes were synthetic.',.78,6.16,11.68,.43,18,'D3E4E6');
+  note(s,'About 25 seconds. “None of the methods found most neurons, and the simplest did best in this setup. Also, one detection score missed worsening outlines under noise. This is based on four test recordings, so I would next inspect missed cells and use more of the movie instead of just a sampled average.” Pause for a question.');
  }
 }
 (async()=>{
